@@ -58,4 +58,78 @@ JMX support comes standard with the Jetty container. We expose a variety of MBea
 
 The schema registry is a package that has the schemas for all database tables that are known to Databus.
 
-** Generating Avro schemas from ...
+** Creating Avro records for the table schema
+
+After performing =gradle assemble=, unpack the generated tarball from =build/databus2-cmdline-tools-pkg/distributions/= and cd into the created directory. Then:
+#+BEGIN_EXAMPLE
+$ ./bin/dbus2-avro-schema-gen.sh -namespace com.linkedin.events.example.person -recordName Person \
+    -viewName "sy\$person" -avroOutDir /path/to/work/trunk/schemas_registry -avroOutVersion 1 \
+    -javaOutDir /path/to/work/trunk/databus2-example-events/databus2-example-person/src/main/java \
+    -userName person -password person
+Processed command line arguments:
+recordName=Person
+avroOutVersion=1
+viewName=sy$person
+javaOutDir=/path/to/work/trunk/databus2-example-events/databus2-example-person/src/main/java
+avroOutDir=/path/to/work/trunk/schemas_registry
+userName=person
+password=person
+namespace=com.linkedin.events.example.person
+Generating schema for sy$person
+Processing column sy$person.TXN:NUMBER
+Processing column sy$person.KEY:NUMBER
+Processing column sy$person.FIRST_NAME:VARCHAR2
+Processing column sy$person.LAST_NAME:VARCHAR2
+Processing column sy$person.BIRTH_DATE:DATE
+Processing column sy$person.DELETED:VARCHAR2
+Generated Schema:
+{
+“name” : “Person_V1”,
+“doc” : “Auto-generated Avro schema for sy$person. Generated at Dec 04, 2012 05:07:05 PM PST”,
+“type” : “record”,
+“meta” : “dbFieldName=sy$person;”,
+“namespace” : “com.linkedin.events.example.person”,
+“fields” : [ {
+
+"name" : "txn",
+"type" : [ "long", "null" ],  
+"meta" : "dbFieldName=TXN;dbFieldPosition=0;"  
+
+}, {
+
+"name" : "key",
+"type" : [ "long", "null" ],  
+"meta" : "dbFieldName=KEY;dbFieldPosition=1;"  
+
+}, {
+
+"name" : "firstName",
+"type" : [ "string", "null" ],  
+"meta" : "dbFieldName=FIRST_NAME;dbFieldPosition=2;"  
+
+}, {
+
+"name" : "lastName",
+"type" : [ "string", "null" ],  
+"meta" : "dbFieldName=LAST_NAME;dbFieldPosition=3;"  
+
+}, {
+
+"name" : "birthDate",
+"type" : [ "long", "null" ],  
+"meta" : "dbFieldName=BIRTH_DATE;dbFieldPosition=4;"  
+
+}, {
+
+"name" : "deleted",
+"type" : [ "string", "null" ],  
+"meta" : "dbFieldName=DELETED;dbFieldPosition=5;"  
+
+} ]
+}
+Avro schema will be saved in the file: /path/to/work/trunk/schemas_registry/com.linkedin.events.example.person.Person.1.avsc
+Generating Java files in the directory: /path/to/work/trunk/databus2-example-events/databus2-example-person/src/main/java
+Done.
+#+END_EXAMPLE
+
+(Note that =/path/to/work= will be whatever path prefix you used in the =-avroOutDir= and =-javaOutDir= options.)
