@@ -10,7 +10,7 @@ Returns the list of all logical sources that are available on the relay.
 
 - Request:
 #+BEGIN_EXAMPLE
-GET uri://sources?v=<n>
+GET /sources?v=<n>
 #+END_EXAMPLE
 The optional parameter =v= specifies the protocol version to use. The currently supported versions are 1 (default) and 2.
 - Success response:
@@ -21,7 +21,7 @@ The optional parameter =v= specifies the protocol version to use. The currently 
 #+END_EXAMPLE
 - Example:
 #+BEGIN_EXAMPLE
-[{"name":"BizFollow.BizFollowData","id":1},{"name":"CommDB.EmailDetail","id":201},{"name":"CommDB.Mailbox","id":203},{"name":"CommDB.EmailMetadata","id":202},{"name":"EspressoDB.EmailTest","id":402},{"name":"EspressoDB.EspressoData","id":403},{"name":"EspressoDB.Email","id":401},{"name":"EspressoDB.IdAddressPair","id":404},{"name":"EspressoDB.IdNamePair","id":405},{"name":"TestDB.Table2","id":702},{"name":"TestDB.Table3","id":703},{"name":"TestDB.Table1","id":701},{"name":"BizProfile.BizCompany","id":102},{"name":"BizProfile.BizEmailDomain","id":103},{"name":"BizProfile.BizCSAdmins","id":101},{"name":"MailboxDB.EmailDetail","id":501},{"name":"BizProfile.BizRecommendation","id":108},{"name":"MailboxDB.EmailMetadata","id":502},{"name":"BizProfile.BizRestrictedDomain","id":109},{"name":"MailboxDB.Mailbox","id":503},{"name":"BizProfile.BizMetadata","id":106},{"name":"BizProfile.BizProduct","id":107},{"name":"BizProfile.BizEmailTracking","id":104},{"name":"BizProfile.BizFlag","id":105},{"name":"MyDB.Company","id":601},{"name":"CommDB_Range.EmailDetail","id":301},{"name":"CommDB_Range.EmailMetadata","id":302},{"name":"CommDB_Range.Mailbox","id":303}]
+[{"name":"EspressoDB.EmailTest","id":402},{"name":"EspressoDB.EspressoData","id":403},{"name":"EspressoDB.Email","id":401},{"name":"EspressoDB.IdAddressPair","id":404},{"name":"EspressoDB.IdNamePair","id":405},{"name":"TestDB.Table2","id":702},{"name":"TestDB.Table3","id":703},{"name":"TestDB.Table1","id":701},{"name":"BusinessDB.Company","id":102},{"name":"BusinessDB.EmailDomain","id":103},{"name":"BusinessDB.CSAdmins","id":101},{"name":"MailboxDB.EmailDetail","id":501},{"name":"BusinessDB.Recommendation","id":108},{"name":"MailboxDB.EmailMetadata","id":502},{"name":"BusinessDB.RestrictedDomain","id":109},{"name":"MailboxDB.Mailbox","id":503},{"name":"BusinessDB.Metadata","id":106},{"name":"BusinessDB.Product","id":107},{"name":"BusinessDB.EmailTracking","id":104},{"name":"BusinessDB.Flag","id":105},{"name":"MyDB.Company","id":601}]
 #+END_EXAMPLE
 - Semantics:
 Returns all the sources (table/view names and id) of a given source database. The source database itself is defined in the configuration file loaded by the relay server or available through integration with the Cluster Manager.
@@ -32,7 +32,7 @@ Returns all versions of schema for the specified sources.
 
 - Request:
 #+BEGIN_EXAMPLE
-GET uri://register?sources=src_id,..
+GET /register?sources=src_id,..
 #+END_EXAMPLE
 
 The optional sources parameter is a comma-separated list of logical source ids for which to return the schemas. If the sources parameter is not specified, the schemas for all logical sources will be returned.
@@ -59,23 +59,20 @@ HTTP 404
 
 Returns all events since a given checkpoint.
 
-- Request: Databus v2:
+- Request:
 #+BEGIN_EXAMPLE
-GET uri://stream?sources=src_id,...&streamFromLatestScn=_TrueOrFalse_&checkPoint=_checkpoint_&size=_size_&output=json/binary&filters=_filter_
-#+END_EXAMPLE
-- Request: Databus v3:
-#+BEGIN_EXAMPLE
-GET uri://stream?subs=_SubscriptionsArray_,...&streamFromLatestScn=_TrueOrFalse_&checkPointMulti=_checkpointMulti_&size=_size_&output=json/binary&filters=_filter_
+GET /stream?sources=src_id,...&streamFromLatestScn=<true_or_false>&checkPoint=<checkpoint>&size=<size>&output=json/binary&filters=<filter>
 #+END_EXAMPLE
 
-- Response: binary:
+- Response, binary format:
 #+BEGIN_EXAMPLE
 HTTP 200 OK
 Content-Type: application/binary
  
-<binary-representation of an array of databus events>
+<binary representation of an array of Databus events>
 #+END_EXAMPLE
-- Response: JSON:
+
+- Response, JSON format:
 #+BEGIN_EXAMPLE
 HTTP 200 OK
 Content-Type: application/json
@@ -84,34 +81,34 @@ Content-Type: application/json
 ...
 ]
 #+END_EXAMPLE
-- Response: no events:
+
+- Response, no events:
  #+BEGIN_EXAMPLE
 HTTP 200 OK
 X-Databus-Error : no-events
  #+END_EXAMPLE
-- Response: checkpoint too old:
+
+- Response, checkpoint too old:
  #+BEGIN_EXAMPLE
 HTTP 200 OK
 X-Databus-Error : checkpoint-too-old
  #+END_EXAMPLE
 
 - Detailed description
- - sources - (Databus v2 only) a comma-separated list of logical source ids
+ - sources - a comma-separated list of logical source IDs
  - streamFromLastestScn -
- - checkPoint - the JSON-serialized checkpoint to start streaming from
+ - checkPoint - the JSON-serialized checkpoint from which to start streaming
  - size - maximum number of bytes to return
  - output - output format for events (JSON or BINARY)
  - filters - optional parameter specifying the server-side filters to apply before returning the events
- - subs - (Databus v3 only) a JSON serialized array of the DatabusSubscription (TODO link to Javadoc) objects
- - checkPointMulti - (Databus v3 only) JSON-serilized multi-buffer checkpoint (TODO add link to format)
 
 - SCN Semantics
- - Let ScnSet be the set of scn's in the buffer; such that for any element s in ScnSet ; minScn <= s <= maxScn  ; and prevScn is the s that immediately preceded minScn ; prevScn is not in ScnSet.
- - Client asks for events with streamFromLatestScn = true. It is equivalent to (sinceScn=lastWrittenSequence , sinceWindowOffset=0 ).
- - Client asks for events since a checkpoint with windowScn = sinceScn , and offset = sinceWindowOffset and streamFromLatestScn = false.
- - Client asks for events since a 'flexible checkpoint' with streamFromLatestScn = false . It is equivalent to (sinceScn=minScn ,sinceWindowOffset=0 )
+ - Let ScnSet be the set of SCNs in the buffer, such that for any element s in ScnSet, minScn <= s <= maxScn; and prevScn is the s that immediately preceded minScn (prevScn is not in ScnSet).
+ - Client asks for events with streamFromLatestScn = true. It is equivalent to (sinceScn=lastWrittenSequence, sinceWindowOffset=0).
+ - Client asks for events since a checkpoint with windowScn = sinceScn, offset = sinceWindowOffset, and streamFromLatestScn = false.
+ - Client asks for events since a 'flexible checkpoint' with streamFromLatestScn = false. It is equivalent to (sinceScn=minScn, sinceWindowOffset=0).
   - Finding Relay Start SCN
-   - relayStartScn is the scn of the first window written by the /stream call. A negative value of relayStartScn indicates that no data will be written out.
+   - relayStartScn is the SCN of the first window written by the /stream call. A negative value of relayStartScn indicates that no data will be written out.
    | Condition | Constraints | Actions |
    |--+--+--|         
    | sinceWindowOffset =-1 | 1. minScn <= s <= maxScn  2. sinceScn >= prevScn | if (2) is violated, throw ScnNotFound; relayStartScn = min(s) : s > sinceScn; if no such s exists, relayStartScn = -1 |
@@ -126,12 +123,12 @@ Checkpoint is an opaque marker that the fat client will create and persist on it
 
 **** Format of Filter
 
-The filter configuration is used for doing server-side filtering on Databus Relay and Bootstrap-Server ends. Two types of filtering is supported:
+The filter configuration is used for doing server-side filtering on Databus Relay and Bootstrap-Server ends. Two types of filtering are supported:
 - RANGE
 - MOD
 /TODO: add link or text describing RANGE and MOD syntax/
 
-Note: The partition function (range, hash) is applied to the field specified in the event schema key  'pk' specified in field '"meta" [e.g.   "meta" : "dbFieldName=forum.sy$comments_with_disc_6;pk=commentKey" ]  . Otherwise the default is to use the fieldname 'key' specified in the source table/view.
+Note: The partition function (range, hash) is applied to the field specified in the event schema key  'pk' specified in field "meta" [e.g.,  "meta" : "dbFieldName=forum.sy$comments_with_disc_6;pk=commentKey" ]. Otherwise the default is to use the fieldname 'key' specified in the source table/view.
 Filtering specification for 2 sources in the /stream call (one requesting RANGE type filtering and other requesting MOD type filtering).
 #+BEGIN_EXAMPLE
 "<src_id>":{filters:[{"keyRange":{"end":"<last_id>","start":<start_id>}}],"partitionType":"RANGE"}, "<src_id>":{filters:[{"numBuckets":<numBuckets>,"bktRange":{"end":"<last_bucket>","start":<start_bucket>}}],"partitionType":"MOD"}}
@@ -152,7 +149,7 @@ The =subs= field takes the JSON serialization of an array of subscription object
 
 - Request:
 #+BEGIN_EXAMPLE
-GET uri://stream?sources="src_id,..."&checkPoint=_checkpoint_&size=_size_&output=json/binary
+GET /stream?sources="src_id,..."&checkPoint=<checkpoint>&size=<size>&output=json/binary
 Accept-Encoding: gzip, deflate
 #+END_EXAMPLE
 - Response:  standard HTTP compression.
@@ -167,7 +164,7 @@ Accept-Encoding: gzip, deflate
 
 - Request:
 #+BEGIN_EXAMPLE
-GET /startSCN?sources=<comma_seperated_source_names>&checkPoint=_checkpoint
+GET /startSCN?sources=<comma_separated_source_names>&checkPoint=<checkpoint>
 #+END_EXAMPLE
 
 - Response:
@@ -178,7 +175,7 @@ GET /startSCN?sources=<comma_seperated_source_names>&checkPoint=_checkpoint
 - Checkpoint fields used/set in startSCN request:
 | Checkpoint Field | Semantics |
 |--+--|
-| bootstrap_since_scn | The current SCN of the client ( == ckpt.windowScn) |
+| bootstrap_since_scn | The current SCN of the client == ckpt.windowScn) |
 | consumption_mode | The consumption mode will be set to BOOTSTRAP_SNAPSHOT |
 | snapshot_source | The first source which will be bootstrapped from its snapshot table ("tab" table) |
 
@@ -186,7 +183,7 @@ GET /startSCN?sources=<comma_seperated_source_names>&checkPoint=_checkpoint
 
 - Request:
 #+BEGIN_EXAMPLE
-GET /bootstrap?sources=<comma_seperated_source_ids>&checkPoint=_checkpoint_&batchSize=<value>&output=<json|binary>&filter=_filter_
+GET /bootstrap?sources=<comma_separated_source_ids>&checkPoint=<checkpoint>&batchSize=<value>&output=<json|binary>&filter=<filter>
 #+END_EXAMPLE
 
 - Response:
@@ -195,11 +192,11 @@ Header : PhaseCompleted = TRUE (if snapshot for this source done)
 Body :  DbusEvents (Binary/JSON format)
 #+END_EXAMPLE
 
-- Filtering specification for source requesting RANGE type filtering:
+- Filtering specification for source requesting RANGE-type filtering:
 #+BEGIN_EXAMPLE
 "{filters:[{"keyRange":{"end":"<last_id>","start":<start_id>}}],"partitionType":"RANGE"}"
 #+END_EXAMPLE
-- Filtering specification for source requesting MOD type filtering):
+- Filtering specification for source requesting MOD-type filtering):
 #+BEGIN_EXAMPLE
 "{filters:[{"numBuckets":<numBuckets>,"bktRange":{"end":"<last_bucket>","start":<start_bucket>}}],"partitionType":"MOD"}"
 #+END_EXAMPLE
@@ -207,7 +204,7 @@ Body :  DbusEvents (Binary/JSON format)
 - Input Parameter Description
 | Field | Is this part of Checkpoint | Semantics |
 |--+--+--|
-| sources | No | This contains the comma seperated list of source Ids (NOTE: This is not used by bootstrap Server. The source info is got from the ckeckpoint) |
+| sources | No | This contains the comma separated list of source Ids (NOTE: This is not used by bootstrap Server. The source info is got from the ckeckpoint) |
 | batchSize | No | Number of bytes the client can take in its event buffer. |
 | output | No | Output format of the events streamed out. Can be binary or json |
 | filter | No | Server Side Filter |
@@ -221,7 +218,7 @@ Body :  DbusEvents (Binary/JSON format)
 
 - Request:
 #+BEGIN_EXAMPLE
-GET /targetSCN?source=com.linkedin.events.liar.memberrelay.LiarMemberRelay
+GET /targetSCN?source=com.linkedin.events.example.person.Person_V1
 #+END_EXAMPLE
 - Response:
 #+BEGIN_EXAMPLE
@@ -232,7 +229,7 @@ GET /targetSCN?source=com.linkedin.events.liar.memberrelay.LiarMemberRelay
 
 - Request:
 #+BEGIN_EXAMPLE
-GET /bootstrap?sources=<comma_seperated_sources_list>&checkPoint=_checkpoint_&batchSize=<value>&output=<json|binary>&filter=_filter_
+GET /bootstrap?sources=<comma_separated_sources_list>&checkPoint=<checkpoint>&batchSize=<value>&output=<json|binary>&filter=<filter>
 #+END_EXAMPLE
 - Response:
 #+BEGIN_EXAMPLE
@@ -242,7 +239,7 @@ Body :  DbusEvents (Binary/JSON format)
 - Input Parameter Description
 | Field | Is this part of Checkpoint | Semantics |
 |--+--+--|
-| sources | No | This contains the comma seperated list of source Ids (NOTE: This is not used by bootstrap Server. The source info is got from the ckeckpoint) |
+| sources | No | This contains the comma separated list of source Ids (NOTE: This is not used by bootstrap Server. The source info is got from the ckeckpoint) |
 | batchSize | No | Number of bytes the client can take in its event buffer. |
 | output | No | Output format of the events streamed out. Can be binary or json |
 | filter | No | Server Side Filter |
@@ -271,11 +268,11 @@ See [[Databus 2.0 Client Library Design][Databus2 Client Design]] for details.
 
 | Condition | Action | Metric | Comments |
 |--+--+--+--|
-| /minScn < sinceScn < maxScn/ | Read from Relay | RelayOutboundEventBuffer.numDataEvents | Normal operation, requested scn is found in relay buffer |
+| /minScn < sinceScn < maxScn/ | Read from Relay | RelayOutboundEventBuffer.numDataEvents | Normal operation, requested SCN is found in relay buffer |
 | /startScn > targetScn/ | Exception |   | Sanity check, this should never occur- snapshot cannot be ahead of bootstrap producer |
-| =sinceScn= not in =[minScn, maxScn]=, /sinceScn <=  startScn <= targetScn/ | Bootstrap | inc NumReqBootstrap, NumReqSnapshot, NumReqCatchup | [[Databus 2.0 Bootstrap Service and DB Design][Snapshot plus catchup]] |
-| =sinceScn= not in =[minScn, maxScn]=, /startScn <= targetScn < sinceScn/ | BootstrapTooOldException | inc NumErrReqDatabaseTooOld | Bootstrap DB is lagging and =sinceScn= is not found in relay.  |
-| =sinceScn= not in =[minScn, maxScn]=, /startScn <= sinceScn <= targetScn/ | Bootstrap | inc NumReqBootstrap, NumReqCatchup | BootstrapApplier is lagging. Bootstrapping still done but the snapshot phase will yield no events while all the client work happens in catchup phase  |
+| =sinceScn= not in =[minScn, maxScn]=; /sinceScn <=  startScn <= targetScn/ | Bootstrap | inc NumReqBootstrap, NumReqSnapshot, NumReqCatchup | [[Databus 2.0 Bootstrap Service and DB Design][Snapshot plus catchup]] |
+| =sinceScn= not in =[minScn, maxScn]=; /startScn <= targetScn < sinceScn/ | BootstrapTooOldException | inc NumErrReqDatabaseTooOld | Bootstrap DB is lagging and =sinceScn= is not found in relay.  |
+| =sinceScn= not in =[minScn, maxScn]=; /startScn <= sinceScn <= targetScn/ | Bootstrap | inc NumReqBootstrap, NumReqCatchup | BootstrapApplier is lagging. Bootstrapping still done but the snapshot phase will yield no events while all the client work happens in catchup phase  |
 
 
 
@@ -283,3 +280,897 @@ See [[Databus 2.0 Client Library Design][Databus2 Client Design]] for details.
 ** HTTP Interface for State Inspection
 
 *** Relay
+
+**** Inspect all physical sources
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /physicalSources
+#+END_EXAMPLE
+
+- Success response (TBD; currently returns all info):
+#+BEGIN_EXAMPLE
+{physicalSources:
+   [{"name":"pSrc_name","id":100, sources": [{ "id": 1, "name":src_name}, {.... } ]}, {...}]
+}
+#+END_EXAMPLE
+
+- Semantics:  Returns all the physical sources (partition names and id) of a given relay. The sources are defined in the configuration file loaded by the relay server.
+
+**** Inspect all physical buffers
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /physicalBuffers
+#+END_EXAMPLE
+
+- Success response:
+#+BEGIN_EXAMPLE
+{
+ {physicalPartition:[{physicalSource},..]}, {...},...
+}
+#+END_EXAMPLE
+
+- Semantics:  Returns the map of all the physical partitions to set of corresponding physical sources.
+
+**** Get DbusEventBuffer Info by Source/Physical partition
+
+- Sample request:
+#+BEGIN_EXAMPLE
+curl "http://localhost:11150/bufferInfo/inbound/ExampleDB16/0"
+#+END_EXAMPLE
+
+- Sample response:
+#+BEGIN_EXAMPLE
+{"minScn":4294967297,"maxScn":4294967305,"timestampLatestEvent":1336522355027,"timestampFirstEvent":1336522351508}
+#+END_EXAMPLE
+
+- Semantics:  This query returns the buffer info (min/max SCN and timestamps of first and latest events) to the caller.
+
+
+
+*** Client
+
+**** List of Databus V2 client consumer registrations and their states
+
+Returns a map from registration id to the list of their subscriptions and their status.
+
+- Sample request:
+#+BEGIN_EXAMPLE
+GET /clientState/registrations
+#+END_EXAMPLE
+
+- Sample response:
+#+BEGIN_EXAMPLE
+[ {
+  "state" : "STARTED",
+  "status" : "DatabusComponentStatus [_componentName=Status_example_lb_test1_d41d8cd9, _retriesCounter=BackoffTimer [_config=BackoffTimerStaticConfig [_initSleep=0, _maxSleep=0, _sleepIncFactor=0.0, _sleepIncDelta=0, _maxRetryNum=-1], _name=Status_example_lb_test1_d41d8cd9.errorRetries, _retrySleepMs=0, _retriesNum=0, _retryStartTs=-1], _status=INITIALIZING, _message=The databus component is initializing..., _lastStartTime=-1]",
+  "filter" : null,
+  "subs" : [ {
+    "physicalPartition" : {
+      "name" : "*",
+      "id" : -1,
+      "anyPartitionWildcard" : true,
+      "wildcard" : true
+    },
+    "logicalSource" : {
+      "name" : "com.linkedin.events.example.person.Person_V1",
+      "id" : -32768,
+      "wildcard" : false,
+      "allSourcesWildcard" : false
+    },
+    "physicalSource" : {
+      "anySourceWildcard" : true,
+      "wildcard" : true,
+      "uri" : "databus:physical-source:ANY",
+      "role" : {
+        "role" : "ANY"
+      },
+      "resourceKey" : "",
+      "masterSourceWildcard" : false,
+      "slaveSourceWildcard" : false
+    },
+    "logicalPartition" : {
+      "id" : -1,
+      "source" : {
+        "name" : "com.linkedin.events.example.person.Person_V1",
+        "id" : -32768,
+        "wildcard" : false,
+        "allSourcesWildcard" : false
+      },
+      "wildcard" : true,
+      "allPartitionsWildcard" : true
+    }
+  }]
+#+END_EXAMPLE
+
+
+
+**** State of Databus V2 consumer registration
+
+Returns information about registration, such as subscription and status.
+
+- Sample request:
+#+BEGIN_EXAMPLE
+GET /clientState/registration/<registrationId>
+#+END_EXAMPLE
+
+- Sample response:
+#+BEGIN_EXAMPLE
+{
+  "state" : "STARTED",
+  "status" : "DatabusComponentStatus [_componentName=Status_example_lb_test1_d41d8cd9, _retriesCounter=BackoffTimer [_config=BackoffTimerStaticConfig [_initSleep=0, _maxSleep=0, _sleepIncFactor=0.0, _sleepIncDelta=0, _maxRetryNum=-1], _name=Status_example_lb_test1_d41d8cd9.errorRetries, _retrySleepMs=0, _retriesNum=0, _retryStartTs=-1], _status=INITIALIZING, _message=The databus component is initializing..., _lastStartTime=-1]",
+  "filter" : null,
+  "subs" : [ {
+    "physicalPartition" : {
+      "name" : "*",
+      "id" : -1,
+      "anyPartitionWildcard" : true,
+      "wildcard" : true
+    },
+    "logicalSource" : {
+      "name" : "com.linkedin.events.example.person.Person_V1",
+      "id" : -32768,
+      "wildcard" : false,
+      "allSourcesWildcard" : false
+    },
+    "physicalSource" : {
+      "anySourceWildcard" : true,
+      "wildcard" : true,
+      "uri" : "databus:physical-source:ANY",
+      "role" : {
+        "role" : "ANY"
+      },
+      "resourceKey" : "",
+      "masterSourceWildcard" : false,
+      "slaveSourceWildcard" : false
+    },
+    "logicalPartition" : {
+      "id" : -1,
+      "source" : {
+        "name" : "com.linkedin.events.example.person.Person_V1",
+        "id" : -32768,
+        "wildcard" : false,
+        "allSourcesWildcard" : false
+      },
+      "wildcard" : true,
+      "allPartitionsWildcard" : true
+    }
+  }}
+#+END_EXAMPLE
+
+
+
+**** Client clusters supported by this client instance
+
+Returns information about client clusters active in this client instance.
+
+- Sample request:
+#+BEGIN_EXAMPLE
+GET /clientState/clientClusters
+#+END_EXAMPLE
+
+- Sample response:
+#+BEGIN_EXAMPLE
+[ {
+  "name" : "example_lb_test1",
+  "numTotalPartitions" : 10,
+  "minimumActiveNodes" : 1
+} ]
+#+END_EXAMPLE
+
+
+
+**** Client partitions active for a given cluster in a client instance
+
+Returns information about client partitions active for a cluster in this client instance.
+
+- Sample request:
+#+BEGIN_EXAMPLE
+GET /clientState/clientPartitions/<cluster>
+#+END_EXAMPLE
+
+- Sample response:
+#+BEGIN_EXAMPLE
+[ {
+  "partition" : 3,
+  "regId" : {
+    "id" : "example_lb_test1_d41d8cd9_3"
+  }
+}, {
+  "partition" : 4,
+  "regId" : {
+    "id" : "example_lb_test1_d41d8cd9_4"
+  }
+}, {
+  "partition" : 1,
+  "regId" : {
+    "id" : "example_lb_test1_d41d8cd9_1"
+  }
+}, {
+  "partition" : 2,
+  "regId" : {
+    "id" : "example_lb_test1_d41d8cd9_2"
+  }
+} ]
+#+END_EXAMPLE
+
+
+
+**** Client partition status for a given cluster in a client instance
+
+Returns status of registration corresponding to a partition that is active.
+
+- Sample request:
+#+BEGIN_EXAMPLE
+GET /clientState/clientPartition/<cluster>/<partition>
+#+END_EXAMPLE
+
+- Sample response:
+#+BEGIN_EXAMPLE
+{
+  "state" : "STARTED",
+  "status" : "DatabusComponentStatus [_componentName=Status_example_lb_test1_d41d8cd9_1, _retriesCounter=BackoffTimer [_config=BackoffTimerStaticConfig [_initSleep=0, _maxSleep=0, _sleepIncFactor=0.0, _sleepIncDelta=0, _maxRetryNum=-1], _name=Status_example_lb_test1_d41d8cd9_1.errorRetries, _retrySleepMs=0, _retriesNum=0, _retryStartTs=-1], _status=RUNNING, _message=The databus component is running normally., _lastStartTime=1356071656357]",
+  "filter" : {
+    "configMap" : {
+      "com.linkedin.events.example.person.Person_V1" : {
+        "filterConfig" : {
+          "buckets" : {
+            "idConfigs" : [ {
+              "type" : "SINGLE",
+              "idMax" : 1,
+              "idMin" : 1
+            } ]
+          },
+          "numBuckets" : 10
+        },
+        "partitionType" : "MOD"
+      },
+      "com.linkedin.events.example.group.Group_V1" : {
+        "filterConfig" : {
+          "buckets" : {
+            "idConfigs" : [ {
+              "type" : "SINGLE",
+              "idMax" : 1,
+              "idMin" : 1
+            } ]
+          },
+          "numBuckets" : 10
+        },
+        "partitionType" : "MOD"
+      }
+    }
+  },
+  "subs" : [ {
+    "physicalPartition" : {
+      "name" : "*",
+      "id" : -1,
+      "anyPartitionWildcard" : true,
+      "wildcard" : true
+    },
+    "logicalSource" : {
+      "name" : "com.linkedin.events.example.group.Group_V1",
+      "id" : -32768,
+      "wildcard" : false,
+      "allSourcesWildcard" : false
+    },
+    "physicalSource" : {
+      "anySourceWildcard" : true,
+      "wildcard" : true,
+      "uri" : "databus:physical-source:ANY",
+      "role" : {
+        "role" : "ANY"
+      },
+      "resourceKey" : "",
+      "masterSourceWildcard" : false,
+      "slaveSourceWildcard" : false
+    },
+    "logicalPartition" : {
+      "id" : -1,
+      "source" : {
+        "name" : "com.linkedin.events.example.group.Group_V1",
+        "id" : -32768,
+        "wildcard" : false,
+        "allSourcesWildcard" : false
+      },
+      "wildcard" : true,
+      "allPartitionsWildcard" : true
+    }
+  } ]
+#+END_EXAMPLE
+
+
+
+**** Get terse client information
+
+- Sample request:
+#+BEGIN_EXAMPLE
+curl http://localhost:10566/clientCommand/printClientInfo?pretty
+#+END_EXAMPLE
+
+- Sample response:
+#+BEGIN_EXAMPLE
+{
+  "clusterManager.relayZkConnectString" : "localhost:2181",
+  "clusterManager.instanceName" : "databusTestClient:8887"
+}
+#+END_EXAMPLE
+
+- Semantics: This command can be used as a starting point to diagnose configuration or other issues in the client.
+
+
+
+
+** HTTP Interface for State Modification
+
+*** Relay
+
+** Disconnect all clients
+- Request:
+#+BEGIN_EXAMPLE
+GET /relayCommand/disconnectClients
+#+END_EXAMPLE
+
+- Success response:
+#+BEGIN_EXAMPLE
+{
+ None
+}
+#+END_EXAMPLE
+
+- Semantics:  Disconnects all the client connections that the relay is currently servicing. Note that any other command line clients, if connected, will also be disconnected.
+
+**** Control Data Flow from Sources (start/stop/pause)
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /controlSources/start?sources=<source-name>&scn=<sinceSCN>
+"sources" :  name of the source database. It is specified in the configuration loaded by the relay server
+"sinceSCN" : [optional] transfer of updates in sourceDB whose change number (SCN) is greater than the one specified  : See semantics for special sinceSCN values. [default : -1]
+#+END_EXAMPLE
+
+- Response:
+#+BEGIN_EXAMPLE
+{"name" : "<source-name>", "status" : "running", "SCN" : <start-scn>" }
+#+END_EXAMPLE
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /controlSources/pause?sources=<source-name>
+"sources" :  [optional] name of the source database specified in the configuration loaded by the relay server : defaults to all sources
+#+END_EXAMPLE
+
+- Response:
+#+BEGIN_EXAMPLE
+{"name" : "<source-name>", "status" : "paused", "SCN" : <last-read-scn>" }
+#+END_EXAMPLE
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /controlSources/unpause?sources=<source-name>&
+"sources" : [optional] name of the source database specified in the configuration loaded by the relay server : defaults to all sources
+#+END_EXAMPLE
+
+- Response:
+#+BEGIN_EXAMPLE
+{"name" : "<source-name>", "status" : "running", "SCN" : <last-read-scn>" }
+#+END_EXAMPLE
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /controlSources/shutdown?sources=<source-name>
+"sources" : [optional] name of the source database specified in the configuration loaded by the relay server : defaults to all sources
+#+END_EXAMPLE
+
+- Response:
+#+BEGIN_EXAMPLE
+{"name" : "<source-name>", "status" : "running", "SCN" : <last-read-scn>" }
+#+END_EXAMPLE
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /controlSources/status?sources=<source-name>
+"sources" :  name of the source database specified in the configuration loaded by the relay server : defaults to all sources
+#+END_EXAMPLE
+
+- Response:
+#+BEGIN_EXAMPLE
+{"name" : "<source-name>", "status" : "running|paused|shutdown", "SCN" : <last-read-scn>" }
+#+END_EXAMPLE
+
+- Semantics:
+ - /Start/ transfer of updates in sourceDB whose change number (SCN) is greater than the one specified. (See table.)
+ - /Pause/Unpause/ transfer of updates.
+ - /Shutdown/ stops the transfer of updates.
+| sinceSCN | Action |
+|--+--|
+| -1, <0 | default: sinceSCN = persistedSCN from disk, if available; otherwise _sinceSCN = 0 |
+| 0 | sinceSCN = maxSCNinDB; obtained by querying the DB |
+| 1 | sinceSCN = maxSCNinDB; obtained by querying the DB |
+| N | sinceSCN = N, if N > 0 |
+
+**** Control DB Monitoring Source
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /controlSources/start?sources=dbMonitor
+GET /controlSources/shutdown?sources=dbMonitor
+#+END_EXAMPLE
+
+- Response:
+#+BEGIN_EXAMPLE
+{"name" : "dbMonitor", "status" : "running|shutdown", "SCN" : 0" }
+#+END_EXAMPLE
+
+- Semantics:
+ - Start / stop DB monitoring thread that monitors maxScn's of various sources; more precisely 'maxDBScn' Mbean metric
+ - The thread checks the maxScn of each source once every 5 seconds.
+
+
+
+*** Client
+
+**** Reset all relay connections
+- Request:
+#+BEGIN_EXAMPLE
+GET /relayCommand/resetRelayConnections
+#+END_EXAMPLE
+
+- Success response:
+#+BEGIN_EXAMPLE
+{
+ None
+}
+#+END_EXAMPLE
+
+- Semantics: Disconnects all the relay connections and reconnects to new relay(s) that hold the partition.
+
+
+
+
+** HTTP Interface for Statistics
+
+- In general, all statistics are available as Mbeans and as http interfaces.
+- Common interfaces:
+ - Enable/Disable
+- HTTP responses appear as JSON and are described using Avro Serialization Format.
+
+*** Common Container Metrics
+
+- These are metrics that are applicable to each of the components below (Relay, Bootstrap and Client/Consumer).
+- They are comprised of:
+ - connection metrics (inbound and outbound)
+ - event buffer metrics, both inbound (corresponding to events being written to) and outbound (events being read from), as well as some that are properties of the shared event buffer (minScn or freeBytes).
+
+**** Connection Stats
+
+***** Description
+- [[https://github.com/linkedin/databus/tree/master/schemas_registry/monitoring/container/ContainerTrafficTotalStatsEvent.2.avsc][Container Traffic Total Stats]]
+- [[https://github.com/linkedin/databus/tree/master/schemas_registry/monitoring/container/ContainerStatsEvent.1.avsc][Container Stats]]
+- Client Stats
+
+***** Interface
+- Outbound and Inbound Clients
+#+BEGIN_EXAMPLE
+GET uri://containerStats/outbound/clients
+GET uri://containerStats/inbound/clients
+#+END_EXAMPLE
+#+BEGIN_EXAMPLE
+HTTP/1.1 200 OK
+["client1","client2",....]
+#+END_EXAMPLE
+
+- Outbound and Inbound Connection Statistics
+#+BEGIN_EXAMPLE
+GET uri://containerStats/outbound/total
+GET uri://containerStats/outbound/client/<client>
+GET uri://containerStats/inbound/total
+#+END_EXAMPLE
+
+**** Event Buffer Statistics
+
+***** Description
+- [[https://github.com/linkedin/databus/tree/master/schemas_registry/monitoring/core/DbusEventsTotalStatsEvent.1.avsc][EventBufferStats]]
+
+***** Interface
+- Inbound and Outbound Sources
+#+BEGIN_EXAMPLE
+GET uri://containerStats/outbound/events/sources
+GET uri://containerStats/inbound/events/sources
+#+END_EXAMPLE
+#+BEGIN_EXAMPLE
+HTTP/1.1 200 OK
+["srdId1","srcId2",....]
+#+END_EXAMPLE
+
+- Outbound and Inbound EventBuffer Statistics
+#+BEGIN_EXAMPLE
+GET uri://containerStats/outbound/events/total
+GET uri://containerStats/outbound/events/client/<client>
+GET uri://containerStats/outbound/events/source/<srcId>
+GET uri://containerStats/inbound/events/total
+GET uri://containerStats/inbound/events/client/<client>
+GET uri://containerStats/inbound/events/source/<srcId>
+#+END_EXAMPLE
+
+- Inbound and Outbound Physical Sources
+#+BEGIN_EXAMPLE
+GET uri://containerStats/outbound/events/psources
+GET uri://containerStats/inbound/events/psources
+#+END_EXAMPLE
+#+BEGIN_EXAMPLE
+HTTP/1.1 200 OK
+["pSrdId1","pSrcId2",....]
+#+END_EXAMPLE
+#+BEGIN_EXAMPLE
+Example:
+curl hostname.foo:11140/containerStats/inbound/events/psources
+["BusinessDB:36","BusinessDB:19","BusinessDB:38","BusinessDB:17","BusinessDB:32","BusinessDB:4"]
+#+END_EXAMPLE
+
+- Outbound and Inbound EventBuffer Statistics by Physical Source
+#+BEGIN_EXAMPLE
+GET uri://containerStats/outbound/events/total
+GET uri://containerStats/outbound/events/psource/<srcId>
+GET uri://containerStats/inbound/events/total
+GET uri://containerStats/inbound/events/psource/<pSrcId>
+#+END_EXAMPLE
+#+BEGIN_EXAMPLE
+Example:
+curl hostname.foo:11140/containerStats/inbound/events/psource/BusinessDB:10?pretty
+{
+  "freeSpace" : 0,
+  "dimension" : "BusinessDB_10",
+  "minScn" : 9223372036854775807,
+  "prevScn" : 0,
+  "maxScn" : 0,
+  "sizeDataEvents" : 0,
+  "numDataEvents" : 0,
+  "timestampLastResetMs" : 1334597467792,
+  "timeSinceLastResetMs" : 1,
+  "timestampMaxScnEvent" : 0,
+  "numPeers" : 0,
+  "numDataEventsFiltered" : 0,
+  "maxSeenWinScn" : -9223372036854775808,
+  "maxFilteredWinScn" : 0,
+  "minSeenWinScn" : 9223372036854775807,
+  "sizeDataEventsPayload" : 0,
+  "sizeDataEventsFiltered" : 0,
+  "sizeDataEventsPayloadFiltered" : 0,
+  "numSysEvents" : 0,
+  "sizeSysEvents" : 0,
+  "numInvalidEvents" : 0,
+  "numHeaderErrEvents" : 0,
+  "numPayloadErrEvents" : 0,
+  "timeSinceLastAccess" : 1334597467793,
+  "timeSinceCreation" : 1,
+  "timeSpan" : -9223372036854775807,
+  "timeSinceLastEvent" : 1334597467793,
+  "timestampMinScnEvent" : 9223372036854775807,
+  "latencyEvent" : 0,
+  "enabled" : false,
+  "threadSafe" : false
+}
+#+END_EXAMPLE
+
+*** Source Metrics
+- Measured on Databus Relay
+- Metrics relevant to the interfaces supported by the event producer, e.g., an Oracle transaction reader (/controlSources?source=<>)
+
+**** Interface
+- Mbean
+ - Mean per source, where source refers to 'view/table of database', associated with id attribute of source specification.
+ - /maxDBScn/ : max SCN in DB per source
+| Mbean Query | Attribute | Example | Desc |
+|--+--+--+--|
+| com.linkedin.databus2:name=*,type=SourceStatistics | AvgEventFactoryTimeMillisPerEvent | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | AvgEventSerializedSize | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | AvgNumEventsPerNonEmptyCycle | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | MaxDBScn | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | MaxScn | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | MillisSinceLastCycleWithEvents | 1300838230604 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | NumConsecutiveCyclesWithEvents | 0 |  |
+| com.linkedin.databus2:name=*,type=SourceStatistics | NumConsecutiveCyclesWithoutEvents | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | NumCyclesTotal | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | NumCyclesWithEvents | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | NumCyclesWithoutEvents | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | TotalEvents | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | TimeSinceLastDBAccess | 0 |   |
+| com.linkedin.databus2:name=*,type=SourceStatistics | NumErrors | 0 |   |
+
+- HTTP:  absent
+
+
+*** Source DB Metrics
+- Measured on Databus Relay by monitoring source /controlSources?sources=dbMonitor
+- Metrics of source DB, such as maxScn per source and of the database
+
+**** Interface
+- Mbean
+| Mbean Query | Attribute | Example | Desc |
+|--+--+--+--|
+| com.linkedin.databus2:name=<db-name>,type=DBStatistics | MaxDBScn | 0 | The largest SCN measured at DB |
+| com.linkedin.databus2:name=<db-name>,type=DBStatistics | LastUpdateTimestamp | 0 | Timestamp in seconds at which MaxDBScn was last updated |
+| com.linkedin.databus2:name=<db-source-name>,type=SourceDBStatistics | MaxScn | 0 | Largest SCN of the source (view/table) measured at DB |
+| com.linkedin.databus2:name=<db-source-name>,type=SourceDBStatistics | LastUpdateTimestamp | 0 | Timestamp in seconds at which MaxScn was last updated  |
+
+- HTTP:  absent
+
+
+
+*** Relay Metrics
+- Measured on DatabusRelay and Databus Consumers/Clients
+- Metrics relevant to the interfaces supported by the relay
+
+**** Description
+- [[https://github.com/linkedin/databus/tree/master/schemas_registry/monitoring/relay/DbusHttpTotalStatsEvent.1.avsc][Relay Services Metrics]]
+
+**** Interface
+- Outbound Sources
+#+BEGIN_EXAMPLE
+GET uri://relayStats/outbound/http/sources
+#+END_EXAMPLE
+#+BEGIN_EXAMPLE
+HTTP/1.1 200 OK
+["srdId1","srcId2",....]
+#+END_EXAMPLE
+
+- Outbound clients
+#+BEGIN_EXAMPLE
+GET uri://relayStats/outbound/http/clients
+#+END_EXAMPLE
+#+BEGIN_EXAMPLE
+HTTP/1.1 200 OK
+["client1","client2",....]
+#+END_EXAMPLE
+
+- Relay metrics
+#+BEGIN_EXAMPLE
+GET uri://relayStats/outbound/http/total
+GET uri://relayStats/outbound/http/client/<client>
+GET uri://relayStats/outbound/http/source/<srcId>
+#+END_EXAMPLE
+
+
+
+*** Bootstrap Metrics
+- Metrics relevant to the interfaces supported by bootstrap service
+
+**** Interface
+- [[https://github.com/linkedin/databus/tree/master/schemas_registry/monitoring/bootstrap/DbusBootstrapHttpStatsEvent.1.avsc][Bootstrap Service Stats]]
+- [[https://github.com/linkedin/databus/tree/master/schemas_registry/monitoring/bootstrap/DbusBootstrapProducerStatsEvent.1.avsc][Bootstrap Producer and Applier Stats]]
+
+- HTTP: absent
+
+
+
+*** Client/Consumer Metrics
+- Statistics relevant to interfaces supported by the client
+
+**** Registration Stats
+- Request:
+#+BEGIN_EXAMPLE
+GET /clientStats/inbound/events/registration/<RegistrationId>
+#+END_EXAMPLE
+
+- Sample response:
+#+BEGIN_EXAMPLE
+curl localhost:9001/clientStats/inbound/events/registration/EspressoTestStreamConsumer_e4742e7d?pretty
+{
+  "name" : "EspressoTestStreamConsumer_e4742e7d",
+  "sources" : [ ],
+  "enabled" : true,
+  "totalStats" : {
+    "freeSpace" : 500000,
+    "minScn" : 9223372036854775807,
+    "prevScn" : 0,
+    "dimension" : "EspressoTestStreamConsumer_e4742e7d.total",
+    "timestampLastResetMs" : 1332873494944,
+    "timeSinceLastResetMs" : 1020614,
+    "timestampMaxScnEvent" : 0,
+    "numPeers" : 0,
+    "numDataEvents" : 0,
+    "numDataEventsFiltered" : 0,
+    "maxSeenWinScn" : -9223372036854775808,
+    "maxFilteredWinScn" : 0,
+    "minSeenWinScn" : 9223372036854775807,
+    "sizeDataEvents" : 0,
+    "sizeDataEventsPayload" : 0,
+    "sizeDataEventsFiltered" : 0,
+    "sizeDataEventsPayloadFiltered" : 0,
+    "numSysEvents" : 0,
+    "sizeSysEvents" : 0,
+    "numInvalidEvents" : 0,
+    "numHeaderErrEvents" : 0,
+    "numPayloadErrEvents" : 0,
+    "maxScn" : 0,
+    "timeSinceLastAccess" : 1332874515558,
+    "timeSinceCreation" : 1020614,
+    "timeSpan" : -9223372036854775807,
+    "timeSinceLastEvent" : 1332874515558,
+    "timestampMinScnEvent" : 9223372036854775807,
+    "latencyEvent" : 0,
+    "enabled" : true,
+    "threadSafe" : false
+  },
+  "physicalSources" : [ ],
+  "peers" : [ ],
+  "ownerId" : 2130716997,
+  "threadSafe" : false
+}
+#+END_EXAMPLE
+
+**** Client Http Stats
+- [[https://github.com/linkedin/databus/tree/master/schemas_registry/monitoring/relay/DbusHttpTotalStatsEvent.1.avsc][Databus v2 Client Service Stats]]
+
+
+
+*** Memory statistics
+Returns statistics for all, heap, and nonheap memory. The implementation uses =[[http://download.oracle.com/javase/6/docs/api/java/lang/management/MemoryMXBean.html][java.lang.management.MemoryMXBean]]=
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /javaStats/memory
+GET /javaStats/memory/heap
+GET /javaStats/memory/nonheap
+#+END_EXAMPLE
+
+- Example:
+#+BEGIN_EXAMPLE
+$ curl 'localhost:8080/javaStats/memory/heap'
+{"init":0,"used":7672240,"committed":85000192,"max":129957888}
+ 
+ 
+$ curl 'localhost:8080/javaStats/memory/nonheap'
+{"init":24317952,"used":13394264,"committed":24317952,"max":138412032}
+ 
+ 
+$ curl 'localhost:8080/stats/memory?pretty'
+{
+  nonHeapMemoryUsage : {
+    init : 24317952,
+    used : 13875136,
+    committed : 24317952,
+    max : 138412032
+  },
+  heapMemoryUsage : {
+    init : 0,
+    used : 10082504,
+    committed : 85000192,
+    max : 129957888
+  },
+  objectPendingFinalizationCount : 0,
+  verbose : false,
+  notificationInfo : [ {
+    notifTypes : [ "java.management.memory.threshold.exceeded", "java.management.memory.collection.threshold.exceeded" ],
+    name : "javax.management.Notification",
+    descriptor : {
+      fields : [ ],
+      valid : true,
+      fieldNames : [ ]
+    },
+    description : "Memory Notification"
+  } ]
+}
+#+END_EXAMPLE
+
+
+
+*** Garbage-collection statistics
+Returns GC statistics. The implementation uses [[http://download.oracle.com/javase/6/docs/api/java/lang/management/GarbageCollectorMXBean.html][java.lang.management.GarbageCollectorMXBean]]
+ - Returns a list of the above beans for the different types of GC.
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /javaStats/gc
+#+END_EXAMPLE
+
+- Example:
+#+BEGIN_EXAMPLE
+$ curl 'localhost:8080/javaStats/gc?pretty'
+[ {
+  collectionCount : 1,
+  collectionTime : 3,
+  lastGcInfo : {
+    id : 1,
+    startTime : 542,
+    duration : 4,
+    compositeType : {
+      array : false,
+      typeName : "sun.management.ParNew.GcInfoCompositeType",
+      className : "javax.management.openmbean.CompositeData",
+      description : "CompositeType for GC info for ParNew"
+    },
+    endTime : 546,
+    memoryUsageBeforeGc : {
+      CMS Perm Gen : {
+        init : 21757952,
+        used : 9994000,
+        committed : 21757952,
+        max : 88080384
+      },
+      Par Eden Space : {
+        init : 17432576,
+        used : 17432576,
+        committed : 17432576,
+        max : 17432576
+      },
+      Code Cache : {
+        init : 2560000,
+        used : 638400,
+        committed : 2560000,
+        max : 50331648
+      },
+      Par Survivor Space : {
+        init : 2162688,
+        used : 0,
+        committed : 2162688,
+        max : 2162688
+      },
+      CMS Old Gen : {
+        init : 65404928,
+        used : 0,
+        committed : 65404928,
+        max : 110362624
+      }
+    },
+    memoryUsageAfterGc : {
+      CMS Perm Gen : {
+        init : 21757952,
+        used : 9994000,
+        committed : 21757952,
+        max : 88080384
+      },
+      Par Eden Space : {
+        init : 17432576,
+        used : 0,
+        committed : 17432576,
+        max : 17432576
+      },
+      Code Cache : {
+        init : 2560000,
+        used : 638400,
+        committed : 2560000,
+        max : 50331648
+      },
+      Par Survivor Space : {
+        init : 2162688,
+        used : 1425728,
+        committed : 2162688,
+        max : 2162688
+      },
+      CMS Old Gen : {
+        init : 65404928,
+        used : 0,
+        committed : 65404928,
+        max : 110362624
+      }
+    }
+  },
+  name : "ParNew",
+  valid : true,
+  memoryPoolNames : [ "Par Eden Space", "Par Survivor Space" ]
+}, {
+  collectionCount : 0,
+  collectionTime : 0,
+  lastGcInfo : null,
+  name : "ConcurrentMarkSweep",
+  valid : true,
+  memoryPoolNames : [ "Par Eden Space", "Par Survivor Space", "CMS Old Gen", "CMS Perm Gen" ]
+} ]
+#+END_EXAMPLE
+
+
+
+*** OS-level statistics
+Returns statistics at the operating-system level. The implementation uses [[http://download.oracle.com/javase/6/docs/api/java/lang/management/OperatingSystemMXBean.html][java.lang.management.OperatingSystemMXBean]]
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /javaStats/os
+#+END_EXAMPLE
+
+- Example:
+#+BEGIN_EXAMPLE
+$ curl 'localhost:8080/javaStats/os?pretty'
+#+END_EXAMPLE
