@@ -1,0 +1,285 @@
+* Databus v2.0 protocol
+
+** HTTP Interface for Serving
+
+*** Databus2 Relay
+
+**** Logical Sources-to-Id Mapping
+
+Returns the list of all logical sources that are available on the relay.
+
+- Request:
+#+BEGIN_EXAMPLE
+GET uri://sources?v=<n>
+#+END_EXAMPLE
+The optional parameter =v= specifies the protocol version to use. The currently supported versions are 1 (default) and 2.
+- Success response:
+#+BEGIN_EXAMPLE
+{sources :
+   [{ "id": <source_id>, "name":<src_name>}, {.... } ]
+}
+#+END_EXAMPLE
+- Example:
+#+BEGIN_EXAMPLE
+[{"name":"BizFollow.BizFollowData","id":1},{"name":"CommDB.EmailDetail","id":201},{"name":"CommDB.Mailbox","id":203},{"name":"CommDB.EmailMetadata","id":202},{"name":"EspressoDB.EmailTest","id":402},{"name":"EspressoDB.EspressoData","id":403},{"name":"EspressoDB.Email","id":401},{"name":"EspressoDB.IdAddressPair","id":404},{"name":"EspressoDB.IdNamePair","id":405},{"name":"TestDB.Table2","id":702},{"name":"TestDB.Table3","id":703},{"name":"TestDB.Table1","id":701},{"name":"BizProfile.BizCompany","id":102},{"name":"BizProfile.BizEmailDomain","id":103},{"name":"BizProfile.BizCSAdmins","id":101},{"name":"MailboxDB.EmailDetail","id":501},{"name":"BizProfile.BizRecommendation","id":108},{"name":"MailboxDB.EmailMetadata","id":502},{"name":"BizProfile.BizRestrictedDomain","id":109},{"name":"MailboxDB.Mailbox","id":503},{"name":"BizProfile.BizMetadata","id":106},{"name":"BizProfile.BizProduct","id":107},{"name":"BizProfile.BizEmailTracking","id":104},{"name":"BizProfile.BizFlag","id":105},{"name":"MyDB.Company","id":601},{"name":"CommDB_Range.EmailDetail","id":301},{"name":"CommDB_Range.EmailMetadata","id":302},{"name":"CommDB_Range.Mailbox","id":303}]
+#+END_EXAMPLE
+- Semantics:
+Returns all the sources (table/view names and id) of a given source database. The source database itself is defined in the configuration file loaded by the relay server or available through integration with the Cluster Manager.
+
+**** Register for sources (Subscribe)
+
+Returns all versions of schema for the specified sources.
+
+- Request:
+#+BEGIN_EXAMPLE
+GET uri://register?sources=src_id,..
+#+END_EXAMPLE
+
+The optional sources parameter is a comma-separated list of logical source ids for which to return the schemas. If the sources parameter is not specified, the schemas for all logical sources will be returned.
+
+- Success response:
+#+BEGIN_EXAMPLE
+HTTP 200 OK
+{schemas :
+    [{"id": src_id, "schema": schema_string}..]
+}
+#+END_EXAMPLE
+
+- Example:
+#+BEGIN_EXAMPLE
+[{"id":202,"version":1,"schema":"{\"type\":\"record\",\"name\":\"EmailMetadata\",\"namespace\":\"test\",\"fields\":[{\"name\":\"fromEmail\",\"type\":\"string\",\"indexType\":\"attribute\"},{\"name\":\"toFieldCount\",\"type\":\"int\"},{\"name\":\"recipientsShown\",\"type\":\"boolean\"},{\"name\":\"deliveryEmail\",\"type\":\"string\"},{\"name\":\"messageType\",\"type\":\"string\",\"indexType\":\"attribute\"},{\"name\":\"contentType\",\"type\":\"string\",\"indexType\":\"attribute\"},{\"name\":\"contentId\",\"type\":\"string\",\"indexType\":\"attribute\"},{\"name\":\"cancelKey\",\"type\":\"string\",\"indexType\":\"attribute\"},{\"name\":\"actionStatus\",\"type\":\"string\",\"indexType\":\"attribute\"},{\"name\":\"contentStatus\",\"type\":[\"null\",\"string\"],\"default\":\"null\"},{\"name\":\"deliveryDirective\",\"type\":[\"null\",\"string\"],\"default\":\"null\",\"indexType\":\"attribute\"},{\"name\":\"actionType\",\"type\":[\"null\",\"string\"],\"default\":\"null\",\"indexType\":\"attribute\"},{\"name\":\"fromContractId\",\"type\":[\"null\",\"int\"],\"default\":\"null\",\"indexType\":\"attribute\"},{\"name\":\"isInbox\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"isStarred\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"isActioned\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"isBounced\",\"type\":\"boolean\"},{\"name\":\"isForwarded\",\"type\":\"boolean\"},{\"name\":\"isReplied\",\"type\":\"boolean\"},{\"name\":\"isUnread\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"isArchived\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"isReplyMsg\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"isCancelled\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"isSuspended\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"isWithdrawn\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"isBlocked\",\"type\":\"boolean\",\"indexType\":\"attribute\"},{\"name\":\"bounceKey\",\"type\":[\"null\",\"string\"],\"default\":\"null\",\"indexType\":\"attribute\"},{\"name\":\"batchKey\",\"type\":[\"null\",\"string\"],\"default\":\"null\",\"indexType\":\"attribute\"},{\"name\":\"createdOn\",\"type\":\"string\",\"indexType\":\"attribute\"},{\"name\":\"fromMemberID\",\"type\":\"int\",\"indexType\":\"attribute\"},{\"name\":\"fromField\",\"type\":\"string\"},{\"name\":\"toField\",\"type\":\"string\"},{\"name\":\"shortBody\",\"type\":[\"null\",\"string\"],\"default\":\"null\"},{\"name\":\"subject\",\"type\":\"string\"},{\"name\":\"payload\",\"type\":[\"null\",\"string\"],\"default\":\"null\"},{\"name\":\"deletedState\",\"type\":[\"null\",\"string\"],\"default\":\"null\",\"indexType\":\"attribute\"},{\"name\":\"legacyId\",\"type\":[\"null\",\"string\"],\"indexType\":\"attribute\"}],\"schemaType\":\"DocumentSchema\"}"},{"id":203,"version":1,"schema":"{\"type\":\"record\",\"name\":\"Mailbox\",\"namespace\":\"test\",\"fields\":[{\"name\":\"unreadMsgCount\",\"type\":\"int\"},{\"name\":\"pendingInvCount\",\"type\":\"int\"}],\"schemaType\":\"DocumentSchema\"}"}]
+#+END_EXAMPLE
+
+- Failure Response
+#+BEGIN_EXAMPLE
+HTTP 404
+#+END_EXAMPLE
+
+**** Consume from Source since checkpoint
+
+Returns all events since a given checkpoint.
+
+- Request: Databus v2:
+#+BEGIN_EXAMPLE
+GET uri://stream?sources=src_id,...&streamFromLatestScn=_TrueOrFalse_&checkPoint=_checkpoint_&size=_size_&output=json/binary&filters=_filter_
+#+END_EXAMPLE
+- Request: Databus v3:
+#+BEGIN_EXAMPLE
+GET uri://stream?subs=_SubscriptionsArray_,...&streamFromLatestScn=_TrueOrFalse_&checkPointMulti=_checkpointMulti_&size=_size_&output=json/binary&filters=_filter_
+#+END_EXAMPLE
+
+- Response: binary:
+#+BEGIN_EXAMPLE
+HTTP 200 OK
+Content-Type: application/binary
+ 
+<binary-representation of an array of databus events>
+#+END_EXAMPLE
+- Response: JSON:
+#+BEGIN_EXAMPLE
+HTTP 200 OK
+Content-Type: application/json
+ 
+[{"src_id":...,"schema_digest":...,"key":..,"scn":..., "windowScn":...,"partition-id":..., "value": ...},
+...
+]
+#+END_EXAMPLE
+- Response: no events:
+ #+BEGIN_EXAMPLE
+HTTP 200 OK
+X-Databus-Error : no-events
+ #+END_EXAMPLE
+- Response: checkpoint too old:
+ #+BEGIN_EXAMPLE
+HTTP 200 OK
+X-Databus-Error : checkpoint-too-old
+ #+END_EXAMPLE
+
+- Detailed description
+ - sources - (Databus v2 only) a comma-separated list of logical source ids
+ - streamFromLastestScn -
+ - checkPoint - the JSON-serialized checkpoint to start streaming from
+ - size - maximum number of bytes to return
+ - output - output format for events (JSON or BINARY)
+ - filters - optional parameter specifying the server-side filters to apply before returning the events
+ - subs - (Databus v3 only) a JSON serialized array of the DatabusSubscription (TODO link to Javadoc) objects
+ - checkPointMulti - (Databus v3 only) JSON-serilized multi-buffer checkpoint (TODO add link to format)
+
+- SCN Semantics
+ - Let ScnSet be the set of scn's in the buffer; such that for any element s in ScnSet ; minScn <= s <= maxScn  ; and prevScn is the s that immediately preceded minScn ; prevScn is not in ScnSet.
+ - Client asks for events with streamFromLatestScn = true. It is equivalent to (sinceScn=lastWrittenSequence , sinceWindowOffset=0 ).
+ - Client asks for events since a checkpoint with windowScn = sinceScn , and offset = sinceWindowOffset and streamFromLatestScn = false.
+ - Client asks for events since a 'flexible checkpoint' with streamFromLatestScn = false . It is equivalent to (sinceScn=minScn ,sinceWindowOffset=0 )
+  - Finding Relay Start SCN
+   - relayStartScn is the scn of the first window written by the /stream call. A negative value of relayStartScn indicates that no data will be written out.
+   | Condition | Constraints | Actions |
+   |--+--+--|         
+   | sinceWindowOffset =-1 | 1. minScn <= s <= maxScn  2. sinceScn >= prevScn | if (2) is violated, throw ScnNotFound; relayStartScn = min(s) : s > sinceScn; if no such s exists, relayStartScn = -1 |
+   | sinceWindowOffset >=0 | 1. minScn <= s <= maxScn  2. sinceScn >= minScn | if (2) is violated, throw ScnNotFound; relayStartScn = min(s) : s >= sinceScn; if no such s exists, relayStartScn = -1 |
+
+- Filter Semantics
+After startSCN is determined by the above logic, all the events that can be streamed (candidate events) will be filtered based on the filter configuration for each source before being streamed out.
+
+**** Format of Checkpoint
+
+Checkpoint is an opaque marker that the fat client will create and persist on its end. The checkpoint contains information about the last message in the stream that has been successfully consumed. When presented with a checkpoint, the relay will start streaming from the next event window after the checkpoint.  /TODO: add link to checkpoint format/
+
+**** Format of Filter
+
+The filter configuration is used for doing server-side filtering on Databus Relay and Bootstrap-Server ends. Two types of filtering is supported:
+- RANGE
+- MOD
+/TODO: add link or text describing RANGE and MOD syntax/
+
+Note: The partition function (range, hash) is applied to the field specified in the event schema key  'pk' specified in field '"meta" [e.g.   "meta" : "dbFieldName=forum.sy$comments_with_disc_6;pk=commentKey" ]  . Otherwise the default is to use the fieldname 'key' specified in the source table/view.
+Filtering specification for 2 sources in the /stream call (one requesting RANGE type filtering and other requesting MOD type filtering).
+#+BEGIN_EXAMPLE
+"<src_id>":{filters:[{"keyRange":{"end":"<last_id>","start":<start_id>}}],"partitionType":"RANGE"}, "<src_id>":{filters:[{"numBuckets":<numBuckets>,"bktRange":{"end":"<last_bucket>","start":<start_bucket>}}],"partitionType":"MOD"}}
+#+END_EXAMPLE
+
+**** Format of subscriptions
+
+The =subs= field takes the JSON serialization of an array of subscription objects:
+#+BEGIN_EXAMPLE
+{
+  "physicalSource":{"uri":"jdbc://some/uri"},
+  "physicalPartition":{"id": 1},
+  "logicalPartition":{"source":{"id":1, "name":"com.linkedin.test.source1"}, "id": 0}
+}
+#+END_EXAMPLE
+
+**** Request compression
+
+- Request:
+#+BEGIN_EXAMPLE
+GET uri://stream?sources="src_id,..."&checkPoint=_checkpoint_&size=_size_&output=json/binary
+Accept-Encoding: gzip, deflate
+#+END_EXAMPLE
+- Response:  standard HTTP compression.
+
+
+
+*** Databus2 Bootstrap
+
+- [[Databus 2.0 Bootstrap Service and DB Design][Bootstrap Steps]]
+
+**** StartSCN Request (snapshot)
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /startSCN?sources=<comma_seperated_source_names>&checkPoint=_checkpoint
+#+END_EXAMPLE
+
+- Response:
+#+BEGIN_EXAMPLE
+{"<SCN>"}
+#+END_EXAMPLE
+
+- Checkpoint fields used/set in startSCN request:
+| Checkpoint Field | Semantics |
+|--+--|
+| bootstrap_since_scn | The current SCN of the client ( == ckpt.windowScn) |
+| consumption_mode | The consumption mode will be set to BOOTSTRAP_SNAPSHOT |
+| snapshot_source | The first source which will be bootstrapped from its snapshot table ("tab" table) |
+
+**** Snapshot Bootstrap Request
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /bootstrap?sources=<comma_seperated_source_ids>&checkPoint=_checkpoint_&batchSize=<value>&output=<json|binary>&filter=_filter_
+#+END_EXAMPLE
+
+- Response:
+#+BEGIN_EXAMPLE
+Header : PhaseCompleted = TRUE (if snapshot for this source done)
+Body :  DbusEvents (Binary/JSON format)
+#+END_EXAMPLE
+
+- Filtering specification for source requesting RANGE type filtering:
+#+BEGIN_EXAMPLE
+"{filters:[{"keyRange":{"end":"<last_id>","start":<start_id>}}],"partitionType":"RANGE"}"
+#+END_EXAMPLE
+- Filtering specification for source requesting MOD type filtering):
+#+BEGIN_EXAMPLE
+"{filters:[{"numBuckets":<numBuckets>,"bktRange":{"end":"<last_bucket>","start":<start_bucket>}}],"partitionType":"MOD"}"
+#+END_EXAMPLE
+
+- Input Parameter Description
+| Field | Is this part of Checkpoint | Semantics |
+|--+--+--|
+| sources | No | This contains the comma seperated list of source Ids (NOTE: This is not used by bootstrap Server. The source info is got from the ckeckpoint) |
+| batchSize | No | Number of bytes the client can take in its event buffer. |
+| output | No | Output format of the events streamed out. Can be binary or json |
+| filter | No | Server Side Filter |
+| bootstrap_start_scn | Yes | The startSCN value the client got in its startSCN request |
+| bootstrap_since_scn | Yes | The SCN of the client before bootstrap started. |
+| consumption_mode | Yes | The mode of bootstrap. Should be set to BOOTSTRAP_SNAPSHOT. |
+| snapshot_source | Yes | The current source name that is being bootstrapped (from snapshot). |
+| snapshot_offset | Yes | The current rowId of the snapshot table for the source from which snapshot should continue (chunking) |
+
+**** TargetSCN
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /targetSCN?source=com.linkedin.events.liar.memberrelay.LiarMemberRelay
+#+END_EXAMPLE
+- Response:
+#+BEGIN_EXAMPLE
+"<SCN>"
+#+END_EXAMPLE
+
+**** Bootstrap Catchup
+
+- Request:
+#+BEGIN_EXAMPLE
+GET /bootstrap?sources=<comma_seperated_sources_list>&checkPoint=_checkpoint_&batchSize=<value>&output=<json|binary>&filter=_filter_
+#+END_EXAMPLE
+- Response:
+#+BEGIN_EXAMPLE
+Header : PhaseCompleted = TRUE (if catchup for this source done)
+Body :  DbusEvents (Binary/JSON format)
+#+END_EXAMPLE
+- Input Parameter Description
+| Field | Is this part of Checkpoint | Semantics |
+|--+--+--|
+| sources | No | This contains the comma seperated list of source Ids (NOTE: This is not used by bootstrap Server. The source info is got from the ckeckpoint) |
+| batchSize | No | Number of bytes the client can take in its event buffer. |
+| output | No | Output format of the events streamed out. Can be binary or json |
+| filter | No | Server Side Filter |
+| bootstrap_start_scn | Yes | The startSCN value the client got in its startSCN request |
+| bootstrap_since_scn | Yes | The SCN of the client before bootstrap started. |
+| bootstrap_target_scn | Yes | The targetSCN value the client got in its targetSCN request |
+| consumption_mode | Yes | The mode of bootstrap. Should be set to BOOTSTRAP_CATCHUP. |
+| catchup_source | Yes | The current source name that is being bootstrapped (from log tables). |
+| windowOffset | Yes | The current rowId of the log table for the source from which catchup should continue (chunking) |
+| windowScn | Yes | Current bootstrap SCN seen by the bootstrapping client  |
+
+
+
+*** Databus2 Client
+
+See [[Databus 2.0 Client Library Design][Databus2 Client Design]] for details.
+
+**** Client Request Processing
+
+=sinceScn= is determined as follows:
+- The persisted Checkpoint is read to obtain =sinceScn= . If none available and bootstrap is not disabled, a 'flexible' =sinceScn = 0=. Otherwise, =sinceScn= is set to be 'flexible', in which case, the client obtains events from the beginning of the relay's buffer. =sinceScn= is =minScn= of the relay.
+- Client requests updates from =sinceScn=.
+- Relay contains SCNs in the range [=minScn=, =maxScn=] (both inclusive). (Metrics: =RelayInboundEventBuffer.minScn=, =RelayInboundEventBuffer.maxScn=)
+- BootstrapDB has a snapshot up to =startScn=. (Metric: =BootstrapApplierState.currentSCN=)
+- BootstrapProducer has the latest SCN from a relay at =targetScn=. (Metric: =BootstrapProducerState.currentSCN=)
+
+| Condition | Action | Metric | Comments |
+|--+--+--+--|
+| /minScn < sinceScn < maxScn/ | Read from Relay | RelayOutboundEventBuffer.numDataEvents | Normal operation, requested scn is found in relay buffer |
+| /startScn > targetScn/ | Exception |   | Sanity check, this should never occur- snapshot cannot be ahead of bootstrap producer |
+| =sinceScn= not in =[minScn, maxScn]=, /sinceScn <=  startScn <= targetScn/ | Bootstrap | inc NumReqBootstrap, NumReqSnapshot, NumReqCatchup | [[Databus 2.0 Bootstrap Service and DB Design][Snapshot plus catchup]] |
+| =sinceScn= not in =[minScn, maxScn]=, /startScn <= targetScn < sinceScn/ | BootstrapTooOldException | inc NumErrReqDatabaseTooOld | Bootstrap DB is lagging and =sinceScn= is not found in relay.  |
+| =sinceScn= not in =[minScn, maxScn]=, /startScn <= sinceScn <= targetScn/ | Bootstrap | inc NumReqBootstrap, NumReqCatchup | BootstrapApplier is lagging. Bootstrapping still done but the snapshot phase will yield no events while all the client work happens in catchup phase  |
+
+
+
+
+** HTTP Interface for State Inspection
+
+*** Relay
