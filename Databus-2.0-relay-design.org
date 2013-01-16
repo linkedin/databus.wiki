@@ -10,7 +10,7 @@ Databus Relays are responsible for
 
 Here is a high-level overview of the relay.
 
-[[https://github.com/linkedin/databus/blob/master/doc/engineering_docs/relay-architecture.png]]
+[[https://raw.github.com/linkedin/databus/master/doc/engineering_docs/relay-architecture.png]]
 
 The relay has one or more circular event buffers that store the databus events in order of increasing system change numbers (SCNs). The memory for these buffers may be either direct or memory-mapped backed by a file system. Each buffer also has a corresponding in-memory sparse index called the SCN index, and a MaxSCN reader/writer. The MaxSCN reader/writer periodically persists the value of the highest SCN seen in the events pulled into the relay. The relays fields requests from databus clients via a request processor, which listens to a Netty channel. The relay exposes a RESTful interface both to ﻿pull events and to manage the relay itself.
 
