@@ -8,7 +8,7 @@ As mentioned in the [[Databus 2.0 Relay Design][design document]], the Event Buf
 
 ** DbusEvent
 
-This class represents a serialized Databus event stored in =DbusEventBuffer=. See the generated Javadoc for =DbusEvent= for details regarding representation, or see [[DbusEvent.pdf]].
+This class represents a serialized Databus event stored in =DbusEventBuffer=. See the generated Javadoc for =DbusEvent= for details regarding representation, or see [[https://github.com/linkedin/databus/tree/master/doc/engineering_docs/DbusEvent.pdf][DbusEvent.pdf]].
 
 ** Binary serialization
 
