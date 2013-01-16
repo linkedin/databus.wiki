@@ -34,15 +34,17 @@ h1. Databus Event Types:
 
 A typical sequence of the above events can look like.
 
-=StartDataEventSequence(startSCN) -->=
-=    StartSource(Source1) -->=
-=        DataEvent(Source1.data1) --> ... --> DataEvent(Source1.dataN) -->=
-=    EndSource(Source1)  -->=
-=    StartSource(Source2) -->=
-=        DataEvent(Source2.data1) --> ... --> DataEvent(Source2.dataM) -->=
-=    EndSource(Source2) -->=
-=    ... -->=
-=EndDataEventSequence(endSCN)=
+#+BEGIN_QUOTE
+StartDataEventSequence(startSCN) -->
+    StartSource(Source1) -->
+        DataEvent(Source1.data1) --> ... --> DataEvent(Source1.dataN) -->
+    EndSource(Source1)  -->
+    StartSource(Source2) -->
+        DataEvent(Source2.data1) --> ... --> DataEvent(Source2.dataM) -->
+    EndSource(Source2) -->
+    ... -->
+EndDataEventSequence(endSCN)
+#+END_QUOTE
 
 Intuitively, the Databus client communicates with the consumer: "Here is the next batch of changes in the watched tables (sources). The changes are broken down by tables. Here are the changes in the first table, then the changes to the next table, etc. All the changes represent the delta from the previous consistent state of the database to the following consistent state."
 
