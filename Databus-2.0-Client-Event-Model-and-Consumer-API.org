@@ -1,6 +1,6 @@
 h1. Definitions
 
-|| Term || Definition ||
+| *Term* | *Definition* |
 | Databus source | An abstraction for a data source in a database that Databus consumers can monitor for changes. You can think of the Databus source as a SQL table or view. |
 | Databus relay | A component that serves as a router between the monitored Databus sources and the consumers which monitor for changes in the sources. The relay makes sure that a consumer sees all changes the consumer is interested in and only those changes. |
 | Databus consumer | An object that implements the Databus callback API and listens to a stream of data events |
@@ -18,8 +18,8 @@ Data change events encapsulate the changes in the source database for a given pr
 * Data
 
 The meta data of an event consists of:
-* {{opcode}} \- specifies if the change is an {{UPSERT}} (i.e. update or insert) or {{DELETE}}
-* {{sequence}} \- specifies the sequence number of event in the update timeline of the
+* *opcode* - specifies if the change is an *UPSERT* (i.e. update or insert) or *DELETE*
+* *sequence* - specifies the sequence number of event in the update timeline of the event
 
 The full API is available here [DataChangeEvent|http://viewvc.corp.linkedin.com/viewvc/netrepo/databus2/trunk/databus-core/databus-core-impl/src/main/java/com/linkedin/databus/core/DataChangeEvent.java?view=markup].
 
