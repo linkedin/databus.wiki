@@ -9,4 +9,5 @@ Databus Clients are responsible for
 ** Architecture
 
 Here is a high-level overview of the client.
-[[https://github.com/linkedin/databus/blob/master/doc/engineering_docs/client-library-arch.png]]
+[[https://raw.github.com/linkedin/databus/master/doc/engineering_docs/client-library-arch.png]]
+
