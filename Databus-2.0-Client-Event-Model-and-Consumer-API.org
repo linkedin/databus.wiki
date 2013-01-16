@@ -13,15 +13,15 @@ h1. Data Change Events
 
 Data change events encapsulate the changes in the source database for a given primary key. At a high-level a data change event has three parts:
 
-* Meta data
-* Key
-* Data
+*  Meta data
+*  Key
+*  Data
 
 The meta data of an event consists of:
-* *opcode* - specifies if the change is an *UPSERT* (i.e. update or insert) or *DELETE*
-* *sequence* - specifies the sequence number of event in the update timeline of the event
+* opcode* :- specifies if the change is an *UPSERT* (i.e. update or insert) or *DELETE*
+* sequence :- specifies the sequence number of event in the update timeline of the event
 
-The full API is available here. TBD.
+The full API is available here [[DbusEvent.java|TBD]]
 
 h1. Databus Event Types:
 
@@ -50,8 +50,7 @@ Intuitively, the Databus client communicates with the consumer: "Here is the nex
 
 The above Databus event sequence is specific for a given consumer. Each consumer specifies an order of Databus sources it is interested in. The Databus client ensures that the data change events for the different sources are always presented to the consumer in that order.
 
-# What is the order of the DataEvent events for a given source?
-# We have also discussed and considered the addition of a Checkpoint event during the processing of data change events, but decided not to include checkpoint eventing in the databus2 api at this point. The idea is to allow the consumer to save intermediate state during processing. If the consumer supports such an event and a failure occurs, the client will *try* to resume the data events from the latest checkpoint. This can be helpful in processing large data event sequences, say after an update to the database that touched 20% of the rows.
+It is good question to wonder about the order of the DataEvent events for a given source. We have also discussed and considered the addition of a Checkpoint event during the processing of data change events, but decided not to include checkpoint eventing in the databus2 api at this point. The idea is to allow the consumer to save intermediate state during processing. If the consumer supports such an event and a failure occurs, the client will *try* to resume the data events from the latest checkpoint. This can be helpful in processing large data event sequences, say after an update to the database that touched 20% of the rows.
 
 Anywhere during the above event sequence, the client can send a Rollback message which means that an irrecoverable error occurred while obtaining the current event consistency window. The processing will resume with another window. The new window may start the same or earlier SCN to guarantee that no events are missed but some of the events may be replayed.
 
@@ -59,11 +58,11 @@ The Rollback event allows the Databus client to store minimal state while proces
 
 The event state transition is given below.
 
-[[http://viewvc.corp.linkedin.com/viewvc/netrepo/databus2/trunk/doc/user_docs/DatabusV2Events.png?view=co|width=50]]
+[[https://raw.github.com/linkedin/databus/master/doc/engineering_docs/user_docs/DatabusV2Events.png]]
 
 If the Databus consumer uses the multi-threaded API, each thread will see all StartDataEventSequence, EndDataEventSequence, StartSource, EndSource events and only a portion of the DataEvent events. There is a barrier synchronization across all threads at each StartSource and EndSource event.
 
-[[DatabusV2EventsMT.png]]
+[[https://raw.github.com/linkedin/databus/master/doc/engineering_docs/user_docs/DatabusV2EventsMT.png]]
 
 h2. Databus event types
 
