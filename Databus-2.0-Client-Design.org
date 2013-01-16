@@ -1,8 +1,6 @@
 * Introduction
 
-Databus Clients are responsible for
-- Reading 
-- Listening 
+Databus Clients are interested in consuming the events from the Databus Relays. They have to integrate with a library called databus client library, which provides APIs for choosing the change stream they are interested in.
 
 * Architecture
 
