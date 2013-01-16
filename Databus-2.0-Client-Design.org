@@ -41,7 +41,7 @@ Callbacks are executed using  the [[following execution model][https://iwww.corp
 
 ** Checkpoint persistence
 
-The checkpoint is an [[internal representation][https://iwww.corp.linkedin.com/wiki/cf/display/ENGS/Databus+v2.0++Protocol#Databusv2.0Protocol-FormatofCheckpoint]] of the point in the consumption of stream of updates by a consumer.
+The checkpoint is an internal representation of the point in the consumption of stream of updates by a consumer.
 
 The default format is a JSON representation of the Checkpoint object.
 #+BEGIN_EXAMPLE
