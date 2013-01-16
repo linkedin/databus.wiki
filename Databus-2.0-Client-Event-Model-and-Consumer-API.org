@@ -13,28 +13,28 @@ h1. Data Change Events
 
 Data change events encapsulate the changes in the source database for a given primary key. At a high-level a data change event has three parts:
 
-*  Meta data
-*  Key
-*  Data
+1. Meta data
+1. Key
+1. Data
 
 The meta data of an event consists of:
-* opcode* :- specifies if the change is an *UPSERT* (i.e. update or insert) or *DELETE*
-* sequence :- specifies the sequence number of event in the update timeline of the event
+1. opcode :- specifies if the change is an *UPSERT* (i.e. update or insert) or *DELETE*
+1. sequence :- specifies the sequence number of event in the update timeline of the event
 
-The full API is available here [[DbusEvent.java|TBD]]
+The full API is available here [[https://raw.github.com/linkedin/databus/master/databus-core/databus-core-impl/src/main/java/com/linkedin/databus/core/DbusEvent.java]]
 
 h1. Databus Event Types:
 
-* StartDataEventSequence - denotes the start of a sequence of data events from an events consistency window.
-* StartSource - denotes the start of data events from the same Databus source
-* DataEvent - denotes a data change event for the current Databus source
-* EndSource - denotes the end of data events from the same Databus source
-* EndDataEventSequence - denotes the end of a sequence of data events with the same SCN
-* Rollback - an irrecoverable error occurred while obtaining the current event consistency window
+1. StartDataEventSequence - denotes the start of a sequence of data events from an events consistency window.
+1. StartSource - denotes the start of data events from the same Databus source
+1. DataEvent - denotes a data change event for the current Databus source
+1. EndSource - denotes the end of data events from the same Databus source
+1. EndDataEventSequence - denotes the end of a sequence of data events with the same SCN
+1. Rollback - an irrecoverable error occurred while obtaining the current event consistency window
 
 A typical sequence of the above events can look like.
 
-#+BEGIN_QUOTE
+#+BEGIN_EXAMPLE
 StartDataEventSequence(startSCN) -->
     StartSource(Source1) -->
         DataEvent(Source1.data1) --> ... --> DataEvent(Source1.dataN) -->
@@ -44,7 +44,7 @@ StartDataEventSequence(startSCN) -->
     EndSource(Source2) -->
     ... -->
 EndDataEventSequence(endSCN)
-#+END_QUOTE
+#+END_EXAMPLE
 
 Intuitively, the Databus client communicates with the consumer: "Here is the next batch of changes in the watched tables (sources). The changes are broken down by tables. Here are the changes in the first table, then the changes to the next table, etc. All the changes represent the delta from the previous consistent state of the database to the following consistent state."
 
@@ -57,47 +57,19 @@ Anywhere during the above event sequence, the client can send a Rollback message
 The Rollback event allows the Databus client to store minimal state while processing incoming data change events by shifting some of the responsibility for recovery to the consumer. The Databus client will provide a standard capability to buffer incoming events until an EndDataEventSequence event is seen. In this case, the consumer does not have to deal with the Rollback event but some of the available memory will be used by the Databus client for buffering and thus the memory will be unavailable to the consumer.
 
 The event state transition is given below.
-
 [[https://raw.github.com/linkedin/databus/master/doc/engineering_docs/user_docs/DatabusV2Events.png]]
 
 If the Databus consumer uses the multi-threaded API, each thread will see all StartDataEventSequence, EndDataEventSequence, StartSource, EndSource events and only a portion of the DataEvent events. There is a barrier synchronization across all threads at each StartSource and EndSource event.
 
 [[https://raw.github.com/linkedin/databus/master/doc/engineering_docs/user_docs/DatabusV2EventsMT.png]]
 
-h2. Databus event types
-
-h3. DataEventSequence event type
-
-The event type is used for [StartDataEventSequence|#DatabusEventTypes], [EndDataEventSequence|#DatabusEventTypes] and [Rollback|#DatabusEventTypes] Databus events.
-
-=interface DataEventSequenceEvent=
-={=
-=  SCN getScn();=
-=}=
-
 For StartDataEventSequence, the SCN is the first SCN in the data event sequence. For EndDataEventSequence, the SCN is the last SVN in the data event sequence. For Rollback, the SCN is the SCN to which the rollback is being done, i.e. the SCN from the latest StartDataEventSequence event.
 
-{anchor:SourceEvent}
 
-h3. Source event type
+h3. DbusEvent event
 
-The event type is used for both [StartSource|#DatabusEventTypes] and [EndSource|#DatabusEventTypes] Databus events.
-
-{code:title=com.linkedin.databus2.api.events.SourceEvent|borderStyle=solid}
-interface SourceEvent
-{
-  Source getDatabusSource();
-  Schema getDataEventSchema();
-}
-{code}
-
-
-{anchor:DataEvent}
-
-h3. DataEvent event
-
-{code:title=com.linkedin.databus2.api.events.DataEventEvent|borderStyle=solid}
-interface DataEventEvent
+#+BEGIN_EXAMPLE
+interface DbusEvent
 {
   SCN getScn();
   long getTimestamp();
@@ -107,13 +79,9 @@ interface DataEventEvent
   String getStringKey();
   <V> V getTypedValue(V reuse, Class<V extends SpecificRecord> targetClass, Schema sourceSchema);
 }
-{code}
+#+END_EXAMPLE
 
-{note}
-Note on schema management
-Currently, webtrack 2.0 returns generic records rather than specific records. So we get to chose the API. Chavdar Botev did a simple test with the implementation below and it seems to work.
-
-{code:borderStyle=solid}
+#+BEGIN_EXAMPLE
 public static <T extends SpecificRecord> T readRecordJson(byte[] recBytes, T dest, Class<T> aClass, Schema sourceSchema) throws Exception
         {
                 T reuse = null != dest ? dest : aClass.newInstance();
@@ -122,72 +90,26 @@ public static <T extends SpecificRecord> T readRecordJson(byte[] recBytes, T des
                 SpecificDatumReader<SpecificRecord> reader = new SpecificDatumReader<SpecificRecord>(reuse.getSchema());
                 return aClass.cast(reader.read(reuse, resDec));
         }
-{code}
+#+END_EXAMPLE
 
-The user will have to pass in the source schema (as obtained from the SourceEvent) or we have to store this as part of {{DataEventEvent}}.
+The user will have to pass in the source schema (as obtained from the SourceEvent) or we have to store this as part of {{DbusEvent}}.
 {note}
-
-
 
 h1. Databus Consumers API
 
-Unlike Databus v1.0, the Databus 2.0 events listener is not a generic class. This makes it easier to write listeners that listen to events from _multiple_ sources. As described in [DataEvent|#DataEvent], such listeners can use {{DataEventDeserializer<K,V>}} to get typed data.
+If a listener returns /false/ to a DbusEvent, the Databus client has to stop the event processing loop. Consumer should try to process all exceptions in their logic. If the Databus client encounters an exception from the consumer, it will stop the event processing loop.
 
-
-h3. DatabusEventListener
-
-Listener to [StartDataEventSequence|#DatabusEventTypes] and [EndDataEventSequence|#DatabusEventTypes] events using [DataEventSequenceEvent|#DataEventSequenceEvent] event type.
-
-
-{code:title=com.linkedin.databus2.api.events.DataEventSequenceEventListener|borderStyle=solid}
-interface DatabusEventListener
-{
-  void startDataEventSequence(DataEventSequenceEvent e);
-  void endDataEventSequence(DataEventSequenceEvent e);
-  void rollback(DataEventSequenceEvent e);
-  void startSource(SourceEvent e);
-  void endSource(SourceEvent e);
-  boolean dataEvent(DataEventEvent e);
-}
-{code}
-
-Alternate interface that avoids to need to construct "additional Databus event objects" (does this mean sharing event objects across "rows" or what is meant by this statement?) is
-
-
-{code:title=com.linkedin.databus2.api.events.DataEventSequenceEventListener|borderStyle=solid}
-interface DatabusEventListener
-{
-  void startDataEventSequence(SCN startScn);
-  void endDataEventSequence(SCN endScn);
-  void rollback(SCN startScn);
-  void startSource(Source source, Schema sourceSchema);
-  void endSource(SourceEvent source, Schema sourceSchema);
-  boolean dataEvent(DataEventEvent e);
-}
-{code}
-
-
-If a listener returns {{false}} to {{dataEvent(DataEventEvent e)}}, the Databus client has to stop the event processing loop. Consumer should try to process all exceptions in their logic. If the Databus client encounters an exception from the consumer, it will stop the event processing loop.
-
-We may add further configuration options to the client to retry along with Retry semantics:
-
-* Retry the failing DataEvent
-* Retry the failing DataEvent and all subsequent events.
-* Retry all DataEvents from this source
-* Retry all DataEvents from the event consistency window.
+The client retry semantics are as follows:
+1. Retry all DataEvents from the event consistency window.
 
 h1. Execution Model
 
-* Each consumer callback receives all of the following callbacks: {{on
-* {{onDataEvent}} callbacks are distributed across consumers in a group
-* {{onStartDataEventSequence}}, {{onEndDataEventSequence}}, {{onCheckpoint}}, {{onError}}, {{onEndSource}} have barriers before the invocation and after the completion of the callback
-* {{onStartSource)) has a barrier before the invocation of the callback
-* {{onRollback}} has a barrier after the completion of the callback
+ Each consumer callback receives all of the following callbacks: {{on
+1. /onDataEvent/ callbacks are distributed across consumers in a group
+1. /onStartDataEventSequence/, /onEndDataEventSequence/, /onCheckpoint/, /onError/, /onEndSource/ have barriers before the invocation and after the completion of the callback
+1. /onStartSource/ has a barrier before the invocation of the callback
+1. /onRollback/ has a barrier after the completion of the callback
 
 Here is a sample distribution of callbacks across a group of 3 consumers, a single consumer and a group of 2 consumers registered for the same source(s). We have illustrated only a single event window with a single source and 4 data events.
 
-!http://viewvc.corp.linkedin.com/viewvc/netrepo/databus2/trunk/doc/user_docs/DatabusExecModel.png?view=co|width=50%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!
-
-
-
-h1. Parallel Consumption
+[[http://viewvc.corp.linkedin.com/viewvc/netrepo/databus2/trunk/doc/user_docs/DatabusExecModel.png]]
