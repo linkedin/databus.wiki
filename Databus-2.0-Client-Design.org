@@ -42,3 +42,14 @@ Callbacks are executed using  the [[following execution model][https://iwww.corp
 ** Checkpoint persistence
 
 The checkpoint is an [[internal representation][https://iwww.corp.linkedin.com/wiki/cf/display/ENGS/Databus+v2.0++Protocol#Databusv2.0Protocol-FormatofCheckpoint]] of the point in the consumption of stream of updates by a consumer.
+
+The default format is a JSON representation of the Checkpoint object.
+#+BEGIN_EXAMPLE
+{"windowOffset":-1,"snapshot_offset":-1,"prevScn":-1,"windowScn":5984508975840,"consumption_mode":"ONLINE_CONSUMPTION"}
+#+END_EXAMPLE
+
+*** Bootstrap checkpoint
+
+#+BEGIN_EXAMPLE
+{"snapshot_offset":0,"prevScn":5984488321377,"windowScn":5984488321377,"consumption_mode":"BOOTSTRAP_SNAPSHOT","windowOffset":-1,"bootstrap_since_scn":5984488321377,"bootstrap_start_scn":-1,"bootstrap_target_scn":-1,"bootstrap_snapshot_source_index":0,"bootstrap_catchup_source_index":0,"bootstrap_server_info":null,"snapshot_source":"com.linkedin.databus.example.Person"}
+#+END_EXAMPLE
