@@ -1,13 +1,10 @@
-* Databus 2.0 Client Design
+* Databus 2.0 Client
 
-** Introduction
+For now this is just a high-level table of contents for client-related pages.
 
-Databus Clients are responsible for
-- Reading 
-- Listening 
-
-** Architecture
-
-Here is a high-level overview of the client.
-[[https://raw.github.com/linkedin/databus/master/doc/engineering_docs/client-library-arch.png]]
-
+- [[Databus 2.0 Client Design]]
+- [[Databus 2.0 Protocol]]
+- [[Client Checkpoint]]
+- [[Server-side Filtering]]
+- [[Client Load Balancing]]
+- [[Client API]]
