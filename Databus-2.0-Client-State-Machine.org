@@ -56,7 +56,6 @@ The high level description is as follows:
 ** BOOTSTRAP - FAIL MODE
 [[!sm-client-bootstrap-failmode.jpg]]
 
-----
 ** DISPATCHER - OVERVIEW
 
 [[!sm-client-dispatcher-overview.jpg]
