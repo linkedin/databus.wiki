@@ -1,6 +1,6 @@
-h1. Online stream consumption
+* Online stream consumption
 
-h2. ONLINE CONSUMPTION MODE
+** ONLINE CONSUMPTION MODE
 
 Following 2 diagrams depict the sequence of events and state transitions involved for getting Databus events from the Relay server to the Event Buffer
 
@@ -8,10 +8,11 @@ Following 2 diagrams depict the sequence of events and state transitions involve
 2. Second diagram details the actual flow of event records.
 
 [[sm-client-overview.jpg]] 
-[[sm-client-stream-requested.jpg]]
+OVERVIEW
 
-** RELAY
-*** REQUEST  STREAM (RELAY)
+[[sm-client-stream-requested.jpg]]
+REQUEST STREAM (RELAY)
+
 The high level description is as follows:
 1. On client startup the state is in PICK SERVER. The client attempts to establish connection with a random relay. It does this until MAX_RETRIES. After this an exception is created
 1. After a relay is selected, the client goes into Request sources state and retrieves the source list from the server (relay).
@@ -19,14 +20,14 @@ The high level description is as follows:
 1. After this step, the client goes into Request Register state (Register for sources). As before, if the received source schema size is wrong, the state is switched back to Pick Server.
 1. If the source list and schema is correct, set up the Generic dispatcher to start dispatching events received over the stream.
 1. At this point, the state is switched to one of the following modes (depending on config)
+1+ BOOTSTRAP
+1+ REQUEST STREAM
 
-** BOOTSTRAP
-
-*** REQUEST STREAM events (brief description):
+REQUEST STREAM events (brief description):
 1. NULL Relay filter : Relay filter is undefined. In this case, initialize the relay filter from the config (in addition do merging and de-dup)
 1. NULL channel : Signifies that connection to the Relay server (picker earlier) is lost. Signal an exception to the end client to restart the process.
 
-*** ONLINE CONSUMPTION - FAIL MODE
+** ONLINE CONSUMPTION - FAIL MODE
 
 Following diagram depicts the failure handling:
 [[sm-client-overview-failmode.jpg]]
@@ -35,8 +36,7 @@ For most of the requests to the Relay server, there are two kinds of errors that
 1. Request error : An error occured during the HTTP request.
 1. Response error : An error occured during the HTTP response.
 
-*** Bootsrap consumption
-
+* Bootsrap consumption
 ** BOOTSTRAP mode
 
 Following 2 diagrams depict the sequence of events and state  transitions involved for getting the client bootstrapped
@@ -45,23 +45,21 @@ Following 2 diagrams depict the sequence of events and state  transitions involv
 1. Second diagram details the actual flow of event records (snapshot and catchup).
 
 [[sm-client-bootstrap-overview.jpg]]
+OVERVIEW
 [[sm-client-bootstrap-stream-requested.jpg]]
-
 REQUEST STREAM (BOOTSTRAP)
 
 The high level description is as follows:
 1. If a valid checkpoint does not exist, it is reset to the Window SCN. Either ways, proceed to select a bootstrap server (Selection is similar to that of relay servers).
 1. After connecting to a bootstrap server, if there is no valid resume checkpoint, the client requests the start SCN from the server.
 
-h2. BOOTSTRAP - FAIL MODE
-
+** BOOTSTRAP - FAIL MODE
 [[!sm-client-bootstrap-failmode.jpg]]
 
 ----
-h1. DISPATCHER - OVERVIEW
+** DISPATCHER - OVERVIEW
 
 [[!sm-client-dispatcher-overview.jpg]
-[[!sm-client-dispatcher-dataevents.jpg]
-
 OVERVIEW 
+[[!sm-client-dispatcher-dataevents.jpg]
 DATA EVENT PROCESSING
