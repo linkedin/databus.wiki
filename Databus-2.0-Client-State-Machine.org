@@ -21,13 +21,12 @@ The high level description is as follows:
 1. At this point, the state is switched to one of the following modes (depending on config)
 
 ** BOOTSTRAP
-*** REQUEST STREAM
 
-REQUEST STREAM events (brief description):
-* NULL Relay filter : Relay filter is undefined. In this case, initialize the relay filter from the config (in addition do merging and de-dup)
-* NULL channel : Signifies that connection to the Relay server (picker earlier) is lost. Signal an exception to the end client to restart the process.
+*** REQUEST STREAM events (brief description):
+1. NULL Relay filter : Relay filter is undefined. In this case, initialize the relay filter from the config (in addition do merging and de-dup)
+1. NULL channel : Signifies that connection to the Relay server (picker earlier) is lost. Signal an exception to the end client to restart the process.
 
-h2. ONLINE CONSUMPTION - FAIL MODE
+*** ONLINE CONSUMPTION - FAIL MODE
 
 Following diagram depicts the failure handling:
 [[sm-client-overview-failmode.jpg]]
@@ -36,9 +35,9 @@ For most of the requests to the Relay server, there are two kinds of errors that
 1. Request error : An error occured during the HTTP request.
 1. Response error : An error occured during the HTTP response.
 
-h1. Bootsrap consumption
+*** Bootsrap consumption
 
-h2. BOOTSTRAP mode
+** BOOTSTRAP mode
 
 Following 2 diagrams depict the sequence of events and state  transitions involved for getting the client bootstrapped
 
