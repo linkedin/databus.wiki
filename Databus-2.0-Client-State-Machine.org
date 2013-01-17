@@ -7,10 +7,10 @@ Following 2 diagrams depict the sequence of events and state transitions involve
 1. First diagram gives the overview of the initiation sequence.
 2. Second diagram details the actual flow of event records.
 
-[[sm-client-overview.jpg]] 
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-overview.jpg]] 
 OVERVIEW
 
-[[sm-client-stream-requested.jpg]]
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-stream-requested.jpg]]
 REQUEST STREAM (RELAY)
 
 The high level description is as follows:
@@ -30,7 +30,7 @@ REQUEST STREAM events (brief description):
 ** ONLINE CONSUMPTION - FAIL MODE
 
 Following diagram depicts the failure handling:
-[[sm-client-overview-failmode.jpg]]
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-overview-failmode.jpg]]
 
 For most of the requests to the Relay server, there are two kinds of errors that might occur:
 1. Request error : An error occured during the HTTP request.
@@ -44,9 +44,9 @@ Following 2 diagrams depict the sequence of events and state  transitions involv
 1. First diagram gives the overview of the initiation sequence.
 1. Second diagram details the actual flow of event records (snapshot and catchup).
 
-[[sm-client-bootstrap-overview.jpg]]
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-bootstrap-overview.jpg]]
 OVERVIEW
-[[sm-client-bootstrap-stream-requested.jpg]]
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-bootstrap-stream-requested.jpg]]
 REQUEST STREAM (BOOTSTRAP)
 
 The high level description is as follows:
@@ -54,11 +54,11 @@ The high level description is as follows:
 1. After connecting to a bootstrap server, if there is no valid resume checkpoint, the client requests the start SCN from the server.
 
 ** BOOTSTRAP - FAIL MODE
-[[!sm-client-bootstrap-failmode.jpg]]
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-bootstrap-failmode.jpg]]
 
 ** DISPATCHER - OVERVIEW
 
-[[!sm-client-dispatcher-overview.jpg]
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-dispatcher-overview.jpg]
 OVERVIEW 
-[[!sm-client-dispatcher-dataevents.jpg]
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-dispatcher-dataevents.jpg]
 DATA EVENT PROCESSING
