@@ -58,7 +58,7 @@ The high level description is as follows:
 
 ** DISPATCHER - OVERVIEW
 
-[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-dispatcher-overview.jpg]
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-dispatcher-overview.jpg]]
 OVERVIEW 
-[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-dispatcher-dataevents.jpg]
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-dispatcher-dataevents.jpg]]
 DATA EVENT PROCESSING
