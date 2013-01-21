@@ -45,7 +45,8 @@ The page outlines the functionality, design and some implementation details of '
 
 * Design Options
 | Option Number | Client API/Client Library | Consumer API | Pros | Cons |
-| 1 | in start() #+BEGIN_EXAMPLE
+| 1 | in start() 
+#+BEGIN_EXAMPLE
 
 if (! clusterManager.exists(clusterName) ) { clusterManager.create(clusterName,AUTO-REBALANCE,n,quorum); } //no callback called until quorum nodes have joined the cluster \\
  Cluster cluster= clusterManager.get(clusterName) ;
