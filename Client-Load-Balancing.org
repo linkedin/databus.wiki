@@ -70,7 +70,7 @@ client.setExternalCallback(externalCallback);
 
  reg= _client.register(client.getSources, createFilter(p),client.getConsumers(sources));
  _internalPartitionTable.add(p);
-  /a connection object is made for each reg
+  //a connection object is made for each reg
 
  reg.createSourcesConnection(client.getSourceMap() ) ;
 
@@ -110,38 +110,35 @@ foreach p sourceConn.getFilter().getPartitions(); storeCheckpoint(checkpoint, p)
 end 
 
 *** Consumer API
- Consumer Factories may be required to instantiate a new consumer for every connection.
-Rest of callback API not changed 
+ Consumer Factories may be required to instantiate a new consumer for every connection. Rest of callback API not changed 
 
 *** Pros
-+V2 and V3 have near identical registration 
-semantics 
-+ No consumer level API changes 
-+ partition artifact of subscription at client, does 
-not figure in event stream. 
+1. V2 and V3 have near identical registration semantics 
+1. No consumer level API changes 
+1. partition artifact of subscription at client, does not figure in event stream. 
 
 *** Cons
-+ proliferation of connections - absence of grouping of partitions 
-+ client code aware of registration objects 
-+ external callback API for partitionAssignments set . 
+1. proliferation of connections - absence of grouping of partitions 
+1. client code aware of registration objects 
+1. external callback API for partitionAssignments set
 
 ** Option 2
 *** Client API/Client Library 
 in start() 
 // same as Option #1. with respect to registration, creation of cluster. 
 //There is no external callback 
-
 //InternalCallback could insert control events into event buffer for assignPartition and removePartition?
+
 *** Consumer API 
-The control event should be dispatched separately? 
-onAssignPartition(n) and onRemovePartition(n) at the consumer 
+The control event should be dispatched separately onAssignPartition(n) and onRemovePartition(n) at the consumer 
+
 *** Pros
-+ no client API change 
-+ no races/manipulation of 
-sourcesConnection- all actions feed into events queue. 
+1. no client API change 
+1. no races/manipulation of sourcesConnection- all actions feed into events queue. 
+
 *** Cons
-+ management of 'pause/resume' with no workload becomes tricky 
-+ state machine changes in dispatcher 
+1. management of 'pause/resume' with no workload becomes tricky 
+1. state machine changes in dispatcher 
 
 * Databus Client API (Updated)
 Please look at this [[][wiki]] for more details
