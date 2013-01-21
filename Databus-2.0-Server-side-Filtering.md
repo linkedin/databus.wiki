@@ -1,11 +1,11 @@
-* Introduction
+h1. Introduction
 This wiki captures the server side filtering design.
 
-** Consumer Use Cases
+h2. Consumer Use Cases
 1. For services, that use range based partitioning, the Key space is divided into 'n' chunks partitions. Each consumer is configured with the startId and count they will be interested to listen
 1. For services that use mod based partitioning, there will be predefined set of instances (Number of Buckets). Each such instance will have the bucket number that it is interested in. The Key space will be divided into these buckets (by mod operation).
 
-* Design Alternatives
+h1. Design Alternatives
 Two server side filtering approaches are discussed below:
 
 ** Using PartitionId for filtering
