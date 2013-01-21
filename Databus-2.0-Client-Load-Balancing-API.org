@@ -1,16 +1,16 @@
 * Databus Client API
 The new API to support client load balancing will allow client-application to get a handle for each registrations which they can use to operate and get stats about the pipeline(s) (pullers + dispatchers). This registration handle will be similar to Databus V3 registration interface.
 
-There will be two new interfaces
-1. *DatabusRegistration* which contains API to let clients operate the pipeline for this registration.
-Multi Partition Registration  This is not a public interface. This extends DatabusRegistration interface. When clients register for  cluster-aware consumption (e.g load-balanced clients), an object implementing this interface will be constructed but returned as base type (DatabusRegistration). The multi-partition registration will be managing individual registrations for each partition under the hood.
-DatabusRegistration
-A Base Interface for Registration which is the databus-client handle for the client application to handle the consumer callbacks that were registered in a single register() call. 
+There will be two new interfaces:
+1. *DatabusRegistration*: This contains API to let clients operate the pipeline for this registration.
+1. *Multi Partition Registration*: This is not a public interface. This extends DatabusRegistration interface. When clients register for  cluster-aware consumption (e.g load-balanced clients), an object implementing this interface will be constructed but returned as base type (DatabusRegistration). The multi-partition registration will be managing individual registrations for each partition under the hood.
 
+* DatabusRegistration
+A Base Interface for Registration which is the databus-client handle for the client application to handle the consumer callbacks that were registered in a single register() call. 
 An object implementing this interface will be returned for registrations of types:
 
-A single partition belonging to a source-partitioned stream (eg. Consumer of a single partition for Espresso)
-A source unpartitioned stream (with/o server-side partition) (e.g Databus V2 use-case)
++ A single partition belonging to a source-partitioned stream (eg. Consumer of a single partition for Espresso)
++ A source unpartitioned stream (with/o server-side partition) (e.g Databus V2 use-case)
 #+BEGIN_EXAMPLE
 package com.linkedin.databus.client.pub;
 
@@ -258,11 +258,12 @@ Registration which allows registering consumer(s) to subscribe to sources across
 
 In the case of cluster-aware registration, when the client-library receives helix notification to subscribe to a new partition, the dbus client library
 
-Invoke this callback to let client application create new consumer callbacks for this partiiton
-Invoke DbusServerSideFilterFactory (if provided) to let client application setup server-side filter.
-Construct a registration with the subscriptions provided during registerCluster() call and add the callbacks from (a) and filter from (b) to it.
-Invoke DbusPartitionListener.onAddPartition(..) to let the client set checkpoints and regId if needed
-Start the new registration.
++ Invoke this callback to let client application create new consumer callbacks for this partiiton
++ Invoke DbusServerSideFilterFactory (if provided) to let client application setup server-side filter.
++ Construct a registration with the subscriptions provided during registerCluster() call and add the callbacks from (a) and filter from (b) to it.
++ Invoke DbusPartitionListener.onAddPartition(..) to let the client set checkpoints and regId if needed
++ Start the new registration.
+
 The load-balanced consumers will still have separate "DatabusRegistration" for each of the partitions they are listening to but each such "DatabusRegistration" will have the DatabusMultiPartitionRegistration as its parent.
 
 #+BEGIN_EXAMPLE
@@ -277,8 +278,8 @@ public interface DatabusMultiPartitionRegistration
 }
 #+END_EXAMPLE
 
-Cluster Specific Interface
-Cluster Info
+* Cluster Specific Interface
+** Cluster Info
 Encapsulates information about the cluster and its settings. Databus Client library is responsible for constructing this object and passing it as argument to listener callbacks for client processing.
 
 #+BEGIN_EXAMPLE
@@ -330,16 +331,16 @@ public class DbusClusterInfo
 #+END_EXAMPLE
 
 * Factory Interfaces
-Load-Balanced Consumer Factory
+** Load-Balanced Consumer Factory
 Factory to instantiate new consumer callbacks
 
 In the case of cluster-aware registration, when the client-library receives helix notification to subscribe to a new partition, the dbus client library
 
-Invoke this callback to let client application create new consumer callbacks for this partiiton
-Invoke DbusServerSideFilterFactory (if provided) to let client application setup server-side filter.
-Construct a registration with the subscriptions provided during registerCluster() call and add the callbacks from (a) and filter from (b) to it.
-Invoke DbusPartitionListener.onAddPartition(..) to let the client set checkpoints and regId if needed
-Start the new registration.
++ Invoke this callback to let client application create new consumer callbacks for this partiiton
++ Invoke DbusServerSideFilterFactory (if provided) to let client application setup server-side filter.
++ Construct a registration with the subscriptions provided during registerCluster() call and add the callbacks from (a) and filter from (b) to it.
++ Invoke DbusPartitionListener.onAddPartition(..) to let the client set checkpoints and regId if needed
++ Start the new registration.
 
 #+BEGIN_EXAMPLE
 public interface DbusClusterConsumerFactory
@@ -370,7 +371,7 @@ public interface DbusClusterConsumerFactory
 }
 #+END_EXAMPLE
 
-* DbusServerSideFilterFactory
+** DbusServerSideFilterFactory
 A factory to setup server-side filtering corresponding to new partitions that are getting added. Default implementations for this interface will be provided by the databus client library for both MOD and RANGE based partitions so that the client-application does not not have to worry about implementing this transformation.
 
 #+BEGIN_EXAMPLE
@@ -384,7 +385,6 @@ public interface DbusServerSideFilterFactory
     public DbusKeyCompositeFilterConfig createServerSideFilter(DbusClusterInfo cluster,
                                                                DbusPartitionInfo partition) throws InvalidConfigException;
 }
-#+END_EXAMPLE
 
 Concrete Implementations:
 --------------------------
@@ -392,19 +392,16 @@ Concrete Implementations:
 Mod Partitioned:
 ----------------
 
-#+BEGIN_EXAMPLE
 public class DbusModPartitionedFilterFactory implements
         DbusServerSideFilterFactory
 {
 
    ...
 }
-#+END_EXAMPLE
 
 Range Partitioned:
 ------------------
 
-#+BEGIN_EXAMPLE
 public class DbusRangePartitionedFilterFactory implements
     DbusServerSideFilterFactory
 {
@@ -441,7 +438,7 @@ public interface DbusPartitionInfo
 }
 #+END_EXAMPLE
 
-ClusterListener:
+* ClusterListener:
 Listener interface triggered for the cluster that was registered when this client library receives notification from clusterManager and detects additions/removal of partitions.
 
 #+BEGIN_EXAMPLE
@@ -475,7 +472,7 @@ public interface DbusPartitionListener
 }
 #+END_EXAMPLE
 
-Main API to register
+* Main API to register
 #+BEGIN_EXAMPLE
 public interface DatabusClient
 {
@@ -506,16 +503,16 @@ public interface DatabusClient
 }
 #+END_EXAMPLE
 
-Config:
+* Config:
 ClusterInfo will be provided as databus configs:
 
 databus.client.cluster(1).name = "cluster1"
 databus.client.cluster(1).totalPartitions=16
 databus.client.cluster(1).minActiveNodes=5
 databus.client.cluster(1).checkpointIntervalMs=300000
-Implementing a load balanced client
 
-Step 1: Implement Consumer Callback
+* Implementing a load balanced client
+** Step 1: Implement Consumer Callback
 #+BEGIN_EXAMPLE
 public class MyConsumer extends AbstractDatabusCombinedConsumer
 {
@@ -525,7 +522,7 @@ public class MyConsumer extends AbstractDatabusCombinedConsumer
 }
 #+END_EXAMPLE
 
-Step 2: Implement Consumer Factory and Listener
+** Step 2: Implement Consumer Factory and Listener
 #+BEGIN_EXAMPLE
 public class MyConsumerFactory implements DbusClusterConsumerFactory
 {
@@ -565,7 +562,7 @@ public class MyListener implements DbusPartitionListener
 }
 #+END_EXAMPLE
 
-Step 3: Register and start the registration
+** Step 3: Register and start the registration
 #+BEGIN_EXAMPLE
 import com.linkedin.databus.core.util.ConfigBuilder;
 import com.linkedin.databus.core.util.ConfigLoader;
@@ -610,7 +607,7 @@ public class Databus2ClientReg
 }
 #+END_EXAMPLE
 
-Step 4: Define Configuration Properties
+** Define Configuration Properties
 There are many ways for loading the configuration. Here is an example of using config2 semantics
 #+BEGIN_EXAMPLE
     <property name="<Your_app>.databus2.consumer.config">
@@ -643,5 +640,6 @@ There are many ways for loading the configuration. Here is an example of using c
         </props>
       </property>
 #+END_EXAMPLE
-Debugging and Monitoring
+
+* Debugging and Monitoring
 Here is the link to REST API
