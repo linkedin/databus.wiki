@@ -2,15 +2,15 @@
 The page outlines the functionality, design and some implementation details of 'client load balancing' feature of databus v2 client library.
 
 * Requirements
-1. Databus V2 client already provides the ability to specify filters that will be applied on the databus v2 stream at the service (server-side-filtering). The client is required to configure partition settings , which is static. 
+1. Databus V2 client already provides the ability to specify filters that will be applied on the databus v2 stream at the service (server-side-filtering). The client is required to configure partition settings, which is static.
+1. Assumptions
+   + client nodes are symmetric; i.e. they can handle any partition(s)
 1. The intended functionality is to:
 1. dynamically assign partition numbers to the client nodes on start up
    + handle failure of a node by reassigning partitions handled by failed node(s) to active participants
    + handle addition of client nodes with minimum re-assignments
    + delay assignment of partitions until a condition , such as minimum number of participants have joined the cluster
-   + checkpoints of partitions are shared 
-1. Assumptions
-   + client nodes are symmetric; i.e. they can handle any partition(s)
+   + checkpoints of partitions are shared
 
 * Functionality
 ** Cluster Manager
@@ -44,9 +44,10 @@ The page outlines the functionality, design and some implementation details of '
 1. *Open Question*  It is possible that the checkpoint will be managed by application. Otherwise, checkpoints will be have to be partition aware and shared. This means a checkpoint per partition will be written to shared storage.
 
 * Design Options
-Option Number	Client API/Client Library	Consumer API	Pros	Cons
-1 
+| Option Number | Client API/Client Library | Consumer API | Pros | Cons |
+| 1 |
 in start() 
+#+BEGIN_EXAMPLE
 
 if (! clusterManager.exists(clusterName) ) { clusterManager.create(clusterName,AUTO-REBALANCE,n,quorum); } //no callback called until quorum nodes have joined the cluster \\
  Cluster cluster= clusterManager.get(clusterName) ;
@@ -93,41 +94,50 @@ client.setExternalCallback(externalCallback);
 }
 
  cluster.join(reg.getId()); //join with id of registration; is this unique across machines?
+#+END_EXAMPLE
+
 in shutdown() 
+#+BEGIN_EXAMPLE
 + cluster.leave(reg.getId());
+#+END_EXAMPLE
+
 in dispatcher 
+#+BEGIN_EXAMPLE
 
 foreach p sourceConn.getFilter().getPartitions()&nbsp; storeCheckpoint(checkpoint, p);
   CheckpointManager will have a ref to 'cluster' and cluster.setPropertyStore(﻿p+regular_check+point_name, checkpoint);
-end 
+#+END_EXAMPLE
+end |
 Consumer Factories may be required to instantiate a new consumer for every connection 
 
-Rest of callback API not changed 
+Rest of callback API not changed |
 +V2 and V3 have near identical registration 
 semantics 
 + No consumer level API changes 
 + partition artifact of subscription at client, does 
-not figure in event stream. 
+not figure in event stream. |
 + proliferation of connections - absence of grouping of partitions 
 + client code aware of registration objects 
-+ external callback API for partitionAssignments set . 
++ external callback API for partitionAssignments set . |
 
-2 
+2 | 
 in start() 
 // same as Option #1. with respect to registration, creation of cluster. 
 
 //There is no external callback 
 
-//InternalCallback could insert control events into event buffer for assignPartition and removePartition? 
+//InternalCallback could insert control events into event buffer for assignPartition and removePartition? |
+
 The control event should be dispatched separately? 
 onAssignPartition(n) and onRemovePartition(n) at the consumer 
-
+|
 
 + no client API change 
 + no races/manipulation of 
 sourcesConnection- all actions feed into events queue. 
+|
 + management of 'pause/resume' with no workload becomes tricky 
 + state machine changes in dispatcher 
 
-Databus Client API (Updated)
-Please look at this wiki for more details
+* Databus Client API (Updated)
+Please look at this [[][wiki]] for more details
