@@ -13,7 +13,7 @@ OVERVIEW
 
 [[https://raw.github.com/linkedin/databus/master/doc/user_docs/sm-client-stream-requested.jpg]]
 REQUEST STREAM (RELAY)
-# <<REQUEST STREAM (RELAY)>>
+# <<REQUEST_STREAM_RELAY>>
 
 The high level description is as follows:
 1. On client startup the state is in PICK SERVER. The client attempts to establish connection with a random relay. It does this until MAX_RETRIES. After this an exception is created
