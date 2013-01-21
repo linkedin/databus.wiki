@@ -7,4 +7,4 @@ For now this is just a high-level table of contents for client-related pages.
 - [[Databus 2.0 Client State Machine]]
 - [[Databus-2.0-Server-side-Filtering]]
 - [[Client Load Balancing]]
-- [[Client API]]
+- [[Databus-2.0-Client-Load-Balancing-API]]
