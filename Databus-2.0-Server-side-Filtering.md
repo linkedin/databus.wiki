@@ -1,12 +1,13 @@
 * Introduction
-This Wiki captures the server side filtering design.
+This wiki captures the server side filtering design.
 
 ** Consumer Use Cases
-* For services, that use range based partitioning, the Key space is divided into 'n' chunks partitions. Each consumer is configured with the startId and count they will be interested to listen
-* For services that use mod based partitioning, there will be predefined set of instances (Number of Buckets). Each such instance will have the bucket number that it is interested in. The Key space will be divided into these buckets (by mod operation).
+1. For services, that use range based partitioning, the Key space is divided into 'n' chunks partitions. Each consumer is configured with the startId and count they will be interested to listen
+1. For services that use mod based partitioning, there will be predefined set of instances (Number of Buckets). Each such instance will have the bucket number that it is interested in. The Key space will be divided into these buckets (by mod operation).
 
 * Design Alternatives
 Two server side filtering approaches are discussed below:
+
 ** Using PartitionId for filtering
 In this approach, the Relay Producer will apply the partition function (hash/range based) to calculate the partitionId for each events and store them as part of the DbusEvent header. For Range partitioning, Consumers will request for different chunks of this partitionId space. The filtering will happen in the Relay side on the partitionId field. As partitionId becomes the first-class citizen, a separate column will be added to Bootstrap log and tab tables to allow Bootstrap Server to implement similar partitioning schemes. For Mod-based partitioning, Consumers specify the number of buckets and bucketIds they are interested in. The mod operation is performed on each event's partitionId in the required WindowSCNs and events falling on requested buckets streamed.
 
