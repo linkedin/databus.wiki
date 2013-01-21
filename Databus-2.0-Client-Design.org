@@ -11,7 +11,7 @@ Here is a high-level overview of the client.
 
 The connection used for obtaining real-time update stream from the relay using the [[https://github.com/linkedin/databus/wiki/Databus-2.0-protocol][relay HTTP interface]].
 
-The consumption of events follows the [[https://github.com/linkedin/databus/wiki/Databus+Client+State+Machine#DatabusClientStateMachine][online stream consumption state machine]].
+The consumption of events follows the [[https://github.com/linkedin/databus/wiki/Databus+Client+State+Machine#REQUEST%20STREAM%20(RELAY)][online stream consumption state machine]].
 
 ** Bootstrap Connection
 
