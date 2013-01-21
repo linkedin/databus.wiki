@@ -4,13 +4,13 @@ The page outlines the functionality, design and some implementation details of '
 * Requirements
 1. Databus V2 client already provides the ability to specify filters that will be applied on the databus v2 stream at the service (server-side-filtering). The client is required to configure partition settings , which is static. 
 1. The intended functionality is to:
-1. dynamically assign partition numbers to the client nodes on start up 
+1. dynamically assign partition numbers to the client nodes on start up
    + handle failure of a node by reassigning partitions handled by failed node(s) to active participants
    + handle addition of client nodes with minimum re-assignments
    + delay assignment of partitions until a condition , such as minimum number of participants have joined the cluster
    + checkpoints of partitions are shared 
 1. Assumptions
-1+. client nodes are symmetric; i.e. they can handle any partition(s)
+   + client nodes are symmetric; i.e. they can handle any partition(s)
 
 * Functionality
 ** Cluster Manager
@@ -32,7 +32,7 @@ The page outlines the functionality, design and some implementation details of '
 * Design
 ** Cluster Management
 1. Handled by Helix 'auto-rebalance' mode . Dynamic creation of cluster, consistent-hashing based reassignment, can specify cluster.
-1+. Not known: 'delay initial assignment' .
+   + Not known: 'delay initial assignment' .
 
 ** Databus Client Library
 1. The client configuration will specify the number of tokensor partitions and cluster name.
