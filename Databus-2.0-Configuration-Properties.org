@@ -1,39 +1,34 @@
-h1. Contents
-
-{toc}
-
-h1. Introduction
-
+* Introduction
 
 The following document describes the configuration properties available for the various Databus components: the relay, the bootstrap producer, the bootstrap server, and the bootstrap client library.
 
 Configuration properties are generally split in static configuration properties and dynamic configuration properties.
 
-h2. Static configuration
+* Static configuration
 
 Static configuration properties are initialized at start up and cannot be changed later. Static configuration properties can be set using
 
-* Java property files
-* JSON
-* (LI)Spring
++ Java property files
++ JSON
++ Spring
 
-h2. Dynamic (runtime) configuration
+* Dynamic (runtime) configuration
 
 Dynamic (runtime) configuration properties can also be initialized at start up, but they can also be changed at runtime. They can be changed using
 
-* a /config call
-* JMX configuration beans
++ a /config call
++ JMX configuration beans
 
-h2. Property File Syntax
+* Property File Syntax
 
-* All property names must be prefixed with {{databus.}}, for example {{databus.relay.container.id=666}}
-* Properties for nested configurations are separated with a dot ("."), for example: {{fileSystem.refreshPeriodMs = 60000}}
-* Array-type properties are set using the notation {{propertyName\[index\]}}
-* Map-type properties are set using the notation {{propertyName(key)}}, for example: {{databus.relay.sourceName(1)=databus.test.source1}}
++ All property names must be prefixed with {{databus.}}, for example {{databus.relay.container.id=666}}
++ Properties for nested configurations are separated with a dot ("."), for example: {{fileSystem.refreshPeriodMs = 60000}}
++ Array-type properties are set using the notation {{propertyName\[index\]}}
++ Map-type properties are set using the notation {{propertyName(key)}}, for example: {{databus.relay.sourceName(1)=databus.test.source1}}
 
 *Example*
 
-{code}
+#+BEGIN_QUOTE
 databus.relay.container.id = 9786
 databus.relay.container.port = 8080
 databus.relay.runtime.statsCollector.enabled = false
@@ -43,18 +38,17 @@ databus.relay.runtime.container.defaultExecutor.coreThreasdNum = 100
 databus.relay.runtime.container.statsCollector.enabled = false
 databus.relay.sourceName(1001)=com.linkedin.events.liar.jobrelay.LiarJobRelay
 databus.relay.sourceName(1002)=com.linkedin.events.liar.jobrelay.LiarMemberRelay
-{code}
+#+END_QUOTE
 
+* JSON notation
 
-h2. JSON notation
-
-* Nested configurations are represented as nested objects
-* Array-type properties are set using JSON arrays
-* Map-type properties are set using a nested object where the attribute names are the keys
++ Nested configurations are represented as nested objects
++ Array-type properties are set using JSON arrays
++ Map-type properties are set using a nested object where the attribute names are the keys
 
 *Example*
 
-{code}
+#+BEGIN_EXAMPLE
 {"databus":
     {"relay":
         {"container": {"id": 9786, "port": 8080\}},
@@ -67,30 +61,19 @@ h2. JSON notation
             },
         {"sourceName": {"1001": "com.linkedin.events.liar.jobrelay.LiarJobRelay",
                         "1002": "com.linkedin.events.liar.jobrelay.LiarMemberRelay"}}
-{code}
+#+END_EXAMPLE
 
-
-h2. Command-line
+* Command-line
 
 Sample Java properties configuration (can be used with the {{\-p}} command-line option): [config/relay-config.properties|http://svn.corp.linkedin.com:8070/viewvc/netrepo/databus2/trunk/config/relay-config-template.properties?view=markup]
 
-
-
-
-
-
-
-
-
-
-
 {anchor:relayConfiguration}
 
-h1. Relay Configuration
+* Relay Configuration
 
 {anchor:relayStaticConf}
 
-h2. Relay Static Configuration
+* Relay Static Configuration
 
 Property prefix: {{databus.relay}}
 
@@ -107,7 +90,7 @@ Property prefix: {{databus.relay}}
 | startDbPuller | Boolean | Configuration option for starting db puller thread on startup | false |
 | dataSources | [DataSources|#dataSources] | Configuration for DataSources | |
 
-{code}
+#+BEGIN_EXAMPLE
 databus.relay.container.id = 9786
 databus.relay.container.jmx.jmxServicePort = 9988
 databus.relay.runtime.statsCollector.enabled = false
@@ -118,32 +101,29 @@ databus.relay.runtime.container.statsCollector.enabled = false
 databus.relay.sourceName(1001)=com.linkedin.events.liar.jobrelay.LiarJobRelay
 databus.relay.sourceName(1002)=com.linkedin.events.liar.jobrelay.LiarMemberRelay
 databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
-{code}
-
+#+END_EXAMPLE
 
 {anchor:relayRuntimeConf}
 
-h2. Relay Runtime Configuration
-
+* Relay Runtime Configuration
 
 Property prefix: {{databus.relay.runtime}}
-
 
 || Property name || Type || Description || Default value ||
 | httpStatsCollector | [Relay Statistics Collector Runtime Configuration|#relayHttpStatsCollectorRuntimeConf] | Runtime configuration options for the HTTP calls statistics collector | |
 | container | [Serving Container Runtime Configuration|#serverContainerRuntimeConf] | Runtime configuration for the Netty serving container | |
 
-{code}
+#+BEGIN_EXAMPLE
 databus.relay.runtime.statsCollector.enabled = false
 databus.relay.runtime.container.requestProcessingBudgetMs = 60000
 databus.relay.runtime.container.defaultExecutor.maxThreadsNum = 200
 databus.relay.runtime.container.defaultExecutor.coreThreasdNum = 100
 databus.relay.runtime.container.statsCollector.enabled = false
-{code}
+#+END_EXAMPLE
 
 {anchor:eventLogReaderStaticConf}
 
-h2. Event Log Reader Static Configuration
+* Event Log Reader Static Configuration
 
 || Property name || Type || Description || Default value ||
 | enabled | Boolean | A flag that indicates if the event log reader is to be invoked on relay startup | false |
@@ -152,7 +132,7 @@ h2. Event Log Reader Static Configuration
 
 {anchor:eventLogWriterStaticConf}
 
-h2. Event Log Writer Static Configuration
+* Event Log Writer Static Configuration
 
 || Property name || Type || Description || Default value ||
 | blockOnWrite | Boolean | A flag that indicates if the log writer should hold locks in the buffer until logs are written to disk | false |
@@ -166,11 +146,11 @@ h2. Event Log Writer Static Configuration
 | writeSessionDir | String | The directory where the event logs are written for the current session | |
 | writeBatchSizeInBytes | Integer | The number of bytes to buffer before writing the logs | 64000 |
 
-h2. Schema Registry Configuration
+* Schema Registry Configuration
 
 {anchor:schemaRegistryStaticConf}
 
-h3. Schema Registry Static Configuration
+** Schema Registry Static Configuration
 
 || Property name || Type || Description || Default value ||
 | type | FILE_SYSTEM, REMOTE, EXISTING | The type of the schema registry service to use | FILE_SYSTEM |
@@ -180,14 +160,13 @@ NOTE: Only meaningful in Spring configurations | none |
 
 *Example*
 
-{code}
+#+BEGIN_EXAMPLE
 databus.relay.schemaRegistry.type = FILE_SYSTEM
-{code}
-
+#+END_EXAMPLE
 
 {anchor:fsSchemaRegistryStaticConf}
 
-h3. File System Schema Registry Static Configuration
+** File System Schema Registry Static Configuration
 
 || Property name || Type || Description || Default value ||
 | schemaDir | String | The path to the schema registry directory; if relative, the default start directory is used | ./schemas_registry |
@@ -195,46 +174,46 @@ h3. File System Schema Registry Static Configuration
 
 *Example*
 
-{code}
+#+BEGIN_EXAMPLE
 databus.relay.schemaRegistry.fileSystem.schemaDir = /var/share/databus/schemas_registry
 databus.relay.schemaRegistry.fileSystem.refreshPeriodMs = 60000
-{code}
+#+END_EXAMPLE
 
-h2. Relay DataSources Configuration
+* Relay DataSources Configuration
 
 {anchor:dataSources}
 
-h3. Relay DataSources Static Configuration
+** Relay DataSources Static Configuration
 
 || Property name || Type || Description || Default value ||
 | sequenceNumbersHandler | [SCN Handler Static Configuration|#sequenceNumberHandler] | Configuration for the SCN Handler | |
 
 *Example*
 
-{code}
+#+BEGIN_EXAMPLE
 databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
-{code}
+#END_EXAMPLE
 
-h2. SequenceNumberHandler Configuration
+* SequenceNumberHandler Configuration
 
 {anchor:sequenceNumberHandler}
 
-h3. MaxSequenceNumberHandler Static Configuration
+** MaxSequenceNumberHandler Static Configuration
 
 || Property name || Type || Description || Default value ||
 | file | [MaxScnStorage|#scnNumberLocation] | Configuration for the location to store max scnHandler | |
 
 *Example*
 
-{code}
+#+BEGIN_EXAMPLE
 databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
-{code}
+#+END_EXAMPLE
 
-h2. SCN storage Configuration
+* SCN storage Configuration
 
 {anchor:scnNumberLocation}
 
-h3. Max SCN&nbsp; storage Static Configuration
+** Max SCN&nbsp; storage Static Configuration
 
 || Property name || Type || Description || Default value ||
 | key | String | Name(prefix) of the file used for store the SCN | "MaxSCN" |
@@ -244,22 +223,20 @@ h3. Max SCN&nbsp; storage Static Configuration
 
 *Example*
 
-{code}
+#+BEGIN_EXAMPLE
 databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 databus.relay.dataSources.sequenceNumbersHandler.file.key="max_scn"
 databus.relay.dataSources.sequenceNumbersHandler.file.initVal=100
 databus.relay.dataSources.sequenceNumbersHandler.file.flushItvl=1
-{code}
-
+#+END_EXAMPLE
 
 {anchor:randomProducerStaticConf}
 
-h2. Random Producer Static Configuration
-
+* Random Producer Static Configuration
 
 {anchor:DatabaseSourcesStaticConf}
 
-h1. Database Sources Static Configuration
+* Database Sources Static Configuration
 
 || Property name || Type || Description || Default value ||
 | name | String | The name of the source database | *required* |
@@ -276,7 +253,7 @@ h1. Database Sources Static Configuration
 
 {anchor:maxScnHandlerStaticConf}
 
-h2. MaxSCN Handler Static Configuration
+* MaxSCN Handler Static Configuration
 
 || Property name || Type || Description || Default value ||
 | type | DISABLED, FILE, EXISTING | Type of of the MaxSCN handler | FILE |
@@ -285,7 +262,7 @@ h2. MaxSCN Handler Static Configuration
 
 {anchor:fileMaxScnHandlerStaticConf}
 
-h3. File-Based MaxSCN Handler Static Configuration
+** File-Based MaxSCN Handler Static Configuration
 
 || Property name || Type || Description || Default value ||
 | key | String | the name of the file used for storing the SCN | MaxSCN |
@@ -295,7 +272,7 @@ h3. File-Based MaxSCN Handler Static Configuration
 
 {anchor:logicalSrcStaticConf}
 
-h2. Logical Source Static Configuration
+* Logical Source Static Configuration
 
 || Property name || Type || Description || Default value ||
 | id | Short | Globally unique source id | *required* |
@@ -303,9 +280,9 @@ h2. Logical Source Static Configuration
 | uri | String | DB connection URI (table name) | *required* |
 | partitionFunction | String | Partitioning function spec | *empty* |
 
-h1. Bootstrap Drop Source Configuration
+-* Bootstrap Drop Source Configuration
 
-h2. BootstrapDB Configuration
+* BootstrapDB Configuration
 
 Property prefix: {{bootstrap.}}
 
@@ -314,9 +291,9 @@ Property prefix: {{bootstrap.}}
 | bootstrapDBPassword | String | The password for access to the Bootstrap DB | bootstrap |
 | bootstrapDBUsername | String | The user name for access to the Bootstrap DB | bootstrap |
 
-h1. Bootstrap Reader Configuration
+-* Bootstrap Reader Configuration
 
-h2. BootstrapDB and Schema Configuration
+* BootstrapDB and Schema Configuration
 
 Property prefix: {{databus.reader}}
 
@@ -328,7 +305,7 @@ Property prefix: {{databus.reader}}
 | schemaRegistry.type | String/enum | Schema Source Type | FILE_SYSTEM |
 | schemaRegistry.fileSystem.schemaDir | String | Schema Location | ./schemas_registry |
 
-h2. Query Configuration
+ Query Configuration
 
 Property prefix: {{databus.query}}
 
