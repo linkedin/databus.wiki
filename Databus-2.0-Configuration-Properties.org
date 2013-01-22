@@ -23,7 +23,7 @@ Dynamic (runtime) configuration properties can also be initialized at start up, 
 
 + All property names must be prefixed with "databus.", for example "databus.relay.container.id=666"
 + Properties for nested configurations are separated with a dot ("."), for example: "fileSystem.refreshPeriodMs = 60000"
-+ Array-type properties are set using the notation ~"propertyName[index]"~
++ Array-type properties are set using the notation ~"propertyName[index]"
 + Map-type properties are set using the notation "propertyName(key)", for example: "databus.relay.sourceName(1)=databus.test.source1"
 
 *Example*
