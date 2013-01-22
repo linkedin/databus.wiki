@@ -41,8 +41,6 @@ Handled by Helix 'auto-rebalance' mode. Dynamic creation of cluster, consistent-
 1. How is the connection started/paused? Wait until at least one partition is received. The 'sourcesConnection' start should be referenced by the callbacks.
 1. *Open Question*  It is possible that the checkpoint will be managed by application. Otherwise, checkpoints will be have to be partition aware and shared. This means a checkpoint per partition will be written to shared storage.
 
-* Design Options
-** Option 1.
 *** Client API / Library
 in start()
 #+BEGIN_EXAMPLE
@@ -119,24 +117,6 @@ end
 1. proliferation of connections - absence of grouping of partitions 
 1. client code aware of registration objects 
 1. external callback API for partitionAssignments set
-
-** Option 2
-*** Client API/Client Library 
-in start() 
-// same as Option #1. with respect to registration, creation of cluster. 
-//There is no external callback 
-//InternalCallback could insert control events into event buffer for assignPartition and removePartition?
-
-*** Consumer API 
-The control event should be dispatched separately onAssignPartition(n) and onRemovePartition(n) at the consumer 
-
-*** Pros
-1. no client API change 
-1. no races/manipulation of sourcesConnection- all actions feed into events queue. 
-
-*** Cons
-1. management of 'pause/resume' with no workload becomes tricky 
-1. state machine changes in dispatcher 
 
 * Databus Client API (Updated)
 Please look at this [[][wiki]] for more details
