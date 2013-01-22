@@ -28,7 +28,7 @@ Dynamic (runtime) configuration properties can also be initialized at start up, 
 
 *Example*
 
-#+BEGIN_QUOTE
+#+BEGIN_EXAMPLE
 databus.relay.container.id = 9786
 databus.relay.container.port = 8080
 databus.relay.runtime.statsCollector.enabled = false
@@ -38,7 +38,7 @@ databus.relay.runtime.container.defaultExecutor.coreThreasdNum = 100
 databus.relay.runtime.container.statsCollector.enabled = false
 databus.relay.sourceName(1001)=com.linkedin.events.liar.jobrelay.LiarJobRelay
 databus.relay.sourceName(1002)=com.linkedin.events.liar.jobrelay.LiarMemberRelay
-#+END_QUOTE
+#+END_EXAMPLE
 
 * JSON notation
 
