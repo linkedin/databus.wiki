@@ -4,7 +4,7 @@ The following document describes the configuration properties available for the 
 
 Configuration properties are generally split in static configuration properties and dynamic configuration properties.
 
-* Static configuration
+** Static configuration
 
 Static configuration properties are initialized at start up and cannot be changed later. Static configuration properties can be set using
 
@@ -12,14 +12,14 @@ Static configuration properties are initialized at start up and cannot be change
 + JSON
 + Spring
 
-* Dynamic (runtime) configuration
+** Dynamic (runtime) configuration
 
 Dynamic (runtime) configuration properties can also be initialized at start up, but they can also be changed at runtime. They can be changed using
 
 + a /config call
 + JMX configuration beans
 
-* Property File Syntax
+** Property File Syntax
 
 + All property names must be prefixed with "databus.", for example "databus.relay.container.id=666"
 + Properties for nested configurations are separated with a dot ("."), for example: "fileSystem.refreshPeriodMs = 60000"
@@ -40,7 +40,7 @@ databus.relay.sourceName(1001)=com.linkedin.events.liar.jobrelay.LiarJobRelay
 databus.relay.sourceName(1002)=com.linkedin.events.liar.jobrelay.LiarMemberRelay
 #+END_EXAMPLE
 
-* JSON notation
+** JSON notation
 
 + Nested configurations are represented as nested objects
 + Array-type properties are set using JSON arrays
@@ -63,11 +63,11 @@ databus.relay.sourceName(1002)=com.linkedin.events.liar.jobrelay.LiarMemberRelay
                         "1002": "com.linkedin.events.liar.jobrelay.LiarMemberRelay"}}
 #+END_EXAMPLE
 
-* Command-line
+** Command-line
 
-Sample Java properties configuration (can be used with the {{\-p}} command-line option): [config/relay-config.properties|http://svn.corp.linkedin.com:8070/viewvc/netrepo/databus2/trunk/config/relay-config-template.properties?view=markup]
+Sample Java properties configuration (can be used with the "-p" command-line option): [[https://github.com/linkedin/databus/databus2-example/databus2-relay-example-pkg/conf/relay_person.properties][example properties file]]
 
-{anchor:relayConfiguration}
+#CUSTOM_ID: <<relayConfiguration>>
 
 * Relay Configuration
 
