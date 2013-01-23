@@ -71,13 +71,13 @@ Sample Java properties configuration (can be used with the "-p" command-line opt
 
 * Relay Configuration
 
-{anchor:relayStaticConf}
+#CUSTOM_ID: <<relayStaticConf>>
 
-* Relay Static Configuration
+** Relay Static Configuration
 
-Property prefix: {{databus.relay}}
+Property prefix: "databus.relay"
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | container | [Netty Serving Container Static Configuration|#serverContainerStaticConf] | Configuration options for the relay netty container | |
 | eventBuffer | [Event Buffer Static Configuration|#eventBufferStaticConf] | Configuration options for the relay event buffer | |
 | eventLogReaderConfig | [Event Reader Static Configuration|#eventLogReaderStaticConf] | Configuration options for the event log reader | |
@@ -103,13 +103,13 @@ databus.relay.sourceName(1002)=com.linkedin.events.liar.jobrelay.LiarMemberRelay
 databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 #+END_EXAMPLE
 
-{anchor:relayRuntimeConf}
+#CUSTOM_ID: <<relayRuntimeConf>>
 
-* Relay Runtime Configuration
+** Relay Runtime Configuration
 
-Property prefix: {{databus.relay.runtime}}
+Property prefix: "databus.relay.runtime"
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | httpStatsCollector | [Relay Statistics Collector Runtime Configuration|#relayHttpStatsCollectorRuntimeConf] | Runtime configuration options for the HTTP calls statistics collector | |
 | container | [Serving Container Runtime Configuration|#serverContainerRuntimeConf] | Runtime configuration for the Netty serving container | |
 
@@ -121,20 +121,20 @@ databus.relay.runtime.container.defaultExecutor.coreThreasdNum = 100
 databus.relay.runtime.container.statsCollector.enabled = false
 #+END_EXAMPLE
 
-{anchor:eventLogReaderStaticConf}
+#CUSTOM_ID: eventLogReaderStaticConf
 
-* Event Log Reader Static Configuration
+** Event Log Reader Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | enabled | Boolean | A flag that indicates if the event log reader is to be invoked on relay startup | false |
 | readSessionDir | String | The directory where the event logs are read for the current session | |
 | topLevelLogDir | String | The parent directory for all session directories | |
 
-{anchor:eventLogWriterStaticConf}
+#CUSTOM_ID: <<eventLogWriterStaticConf>>
 
-* Event Log Writer Static Configuration
+** Event Log Writer Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | blockOnWrite | Boolean | A flag that indicates if the log writer should hold locks in the buffer until logs are written to disk | false |
 | enabled | Boolean | A flag that indicates if the event log writer is to be invoked on relay startup | false |
 | encoding | JSON, BINARY | The encoding of the events | BINARY |
@@ -146,13 +146,13 @@ databus.relay.runtime.container.statsCollector.enabled = false
 | writeSessionDir | String | The directory where the event logs are written for the current session | |
 | writeBatchSizeInBytes | Integer | The number of bytes to buffer before writing the logs | 64000 |
 
-* Schema Registry Configuration
+** Schema Registry Configuration
 
-{anchor:schemaRegistryStaticConf}
+#CUSTOM_ID: <<schemaRegistryStaticConf>>
 
 ** Schema Registry Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | type | FILE_SYSTEM, REMOTE, EXISTING | The type of the schema registry service to use | FILE_SYSTEM |
 | fileSystem | [File System Schema Registry Static Configuration|#fsSchemaRegistryStaticConf] | Configuration for the file system registry service | |
 | existingService | com.linkedin.schemaregistry.SchemaRegistryService | Dependency injection to an already instantiated registry service \\
@@ -164,7 +164,7 @@ NOTE: Only meaningful in Spring configurations | none |
 databus.relay.schemaRegistry.type = FILE_SYSTEM
 #+END_EXAMPLE
 
-{anchor:fsSchemaRegistryStaticConf}
+#CUSTOM_ID: <<fsSchemaRegistryStaticConf>>
 
 ** File System Schema Registry Static Configuration
 
