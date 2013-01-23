@@ -306,7 +306,7 @@ Property prefix: "databus.reader"
 
 ** Query Configuration
 
-Property prefix: {{databus.query}}
+Property prefix: "databus.query""
 
 | Property name | Type | Description | Default value |
 | SourceId | Integer | The SourceId to query | 0 |
@@ -378,7 +378,7 @@ Property prefix: "databus.bootstrap.cleaner"
 
 Property prefix: "databus.seed"
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | bootstrap.bootstrapDBHostname | String | The hostname of the Bootstrap DB server | localhost |
 | bootstrap.bootstrapDBPassword | String | The password for access to the Bootstrap DB | bootstrap |
 | bootstrap.bootstrapDBUsername | String | The user name for access to the Bootstrap DB | bootstrap |
@@ -397,42 +397,42 @@ Property prefix: "databus.seed"
 to this key, it will move on to the next source for seeding. \\ | Empty (full seeding) \\ |
 | controller.beginSrcKey(SOURCE) | String/Long | Starting Primary Key for Seeding. \\ | Empty(Use Oracle's minKey()) \\ |
 
-{anchor:bootstrapProducerConfiguration}
+#{anchor:bootstrapProducerConfiguration}
 
-h1. Bootstrap Producer Configuration
+* Bootstrap Producer Configuration
 
-{anchor:bootstrapProducerStaticConf}
+#{anchor:bootstrapProducerStaticConf}
 
-h2. Bootstrap Producer Static Configuration
+** Bootstrap Producer Static Configuration
 
-Property prefix: {{databus.bootstrap.producer}}
+Property prefix: "databus.bootstrap.producer"
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | bootstrapDBHostname | String | The hostname of the Bootstrap DB server | localhost |
 | bootstrapDBPassword | String | The password for access to the Bootstrap DB | bootstrap |
 | bootstrapDBUsername | String | The user name for access to the Bootstrap DB | bootstrap |
 | bootstrapLogSize | Integer | The maximum number of rows in a bootstrap DB log_\* table. | 10000 |
 | client | [Client static configuration|#clientStaticConf] | The Databus client static configuration for the bootstrap producer | |
-| retryTimer \\ | [BootstrapDB Retry Configuration|https://iwww.corp.linkedin.com/wiki/cf/display/ENGS/Databus+v2.0+Configuration+Properties#Databusv2.0ConfigurationProperties-RetriesConfiguration] | The retry configuration for MySQL DB errors seen by Producer/Applier | |
+| retryTimer \\ | [BootstrapDB Retry Configuration|https://github.com/linkedin/databus/wiki/Databus-2.0-Configuration-Properties#Databusv2.0ConfigurationProperties-RetriesConfiguration] | The retry configuration for MySQL DB errors seen by Producer/Applier | |
 
 *Example*
 
-{code}
+#+BEGIN_EXAMPLE
 databus.bootstrap.bootstrapLogSize=360000
 databus.bootstrap.producer.client.container.httpPort=4567
-{code}
+#+END_EXAMPLE
 
-{anchor:bootstrapServerConfiguration}
+#{anchor:bootstrapServerConfiguration}
 
-h1. Bootstrap Server Configuration
+* Bootstrap Server Configuration
 
-{anchor:bootstrapServerStaticConf}
+#{anchor:bootstrapServerStaticConf}
 
-h2. Bootstrap Server Static Configuration
+** Bootstrap Server Static Configuration
 
-Property prefix: {{databus.bootstrap.server}}
+Property prefix: "databus.bootstrap.server"
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | defaultRowsThresholdForSnapshotBypass | LONG \\ | Default NumRows threshold for bypassing snapshot phase \\ | 0 \\ |
 | rowsThresholdForSnapshotBypass(SOURCE) | LONG \\ | Source specific NumRowsThreshold override for bypassing snapshot phase \\ | 0 \\ |
 | disableSnapshotBypass(SOURCE) | BOOLEAN \\ | Source specific Flag to disable bypassing \\ | |
@@ -445,23 +445,22 @@ Property prefix: {{databus.bootstrap.server}}
 
 *Example*
 
-{code}
+#+BEGIN_EXAMPLE
 databus.bootstrap.server.db.bootstrapBatchSize=10000
 databus.bootstrap.server.db.container.httpPort=666
-{code}
+#+END_EXAMPLE
 
+#{anchor:clientConfiguration}
 
-{anchor:clientConfiguration}
+* Client Library Configuration
 
-h1. Client Library Configuration
+#{anchor:clientStaticConf}
 
-{anchor:clientStaticConf}
+** Client Library Static Configuration
 
-h2. Client Library Static Configuration
+Property prefix for standalone use: "databus.client"
 
-Property prefix for standalone use: {{databus.client}}
-
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | checkpointPersistence | [Checkpoint Persistent Provider Static Configuration|#cpPersistenceStaticConf] | The checkpoint persistent provider static configuration | |
 | connection | [Databus Sources Connection Static Configuration|#sourcesConnStaticConf] | A map from a comma-separated Databus source list to the connection static configuration for that list of sources | |
 | connectionDefaults | [Databus Sources Connection Static Configuration|#sourcesConnStaticConf] | The default static configuration for all Databus sources connections | |
@@ -472,13 +471,13 @@ Property prefix for standalone use: {{databus.client}}
 | runtime | [Client Library Runtime Configuration|#clientRuntimeConf] | The client runtime configuration | |
 | clientCluster \\ | [Databus ClientCluster static configuration|#clientClusterStaticConf] \\ | Client Cluster configuration for load-balanced client clusters. More than one cluster can be configured. Each cluster is identified using an id as key. \\ | |
 
-{anchor:clientRuntimeConf}
+#{anchor:clientRuntimeConf}
 
-h2. Client Library Runtime Configuration
+** Client Library Runtime Configuration
 
-Property prefix for standalone use: {{databus.client.runtime}}
+Property prefix for standalone use: "databus.client.runtime"
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | bootstrap | [Client Bootstrapping Runtime Configuration|#clientBootstrappingRuntimeConf] | Runtime configuration for bootstrapping | |
 | checkpointPersistence | [Checkpoint Persistent Provider Runtime Configuration|#cpPersistenceRuntimeConf] | Runtime configuration for the checkpoint persistence provider | |
 | container | [Netty Serving Container Runtime Configuration|#serverContainerRuntimeConf] | Runtime configuration for the Netty serving container | |
@@ -486,32 +485,32 @@ Property prefix for standalone use: {{databus.client.runtime}}
 | loggingListener | [Logging Consumer Runtime Configuration|#loggingConsumerRuntimeConf] | Runtime configuration for the logging consumer | |
 | relay | A map from a relay ID to a Relay [Server Configuration|#serverConf] | Server configuration for the available relays | *empty* |
 
-{anchor:clientBootstrappingRuntimeConf}
+#{anchor:clientBootstrappingRuntimeConf}
 
-h2. Client Bootstrapping Runtime Configuration
+** Client Bootstrapping Runtime Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | enabled | Boolean | A flag that indicates if bootstrapping is enabled | false |
 | service | A map from a bootstrap server ID to a Bootstrap [Server Configuration|#serverConf] | Server configuration for the bootstrap servers | *empty* |
 
-h2. Server Side Filtering Configuration
+** Server Side Filtering Configuration
 
 There will be per source configurations for Server Side Filtering. The following are the parameters:
 
-|| Property name || Type || Description || Validation || Default value || Example ||
+| Property name | Type | Description | Validation | Default value | Example |
 | serversidefilter.filter(source).type | String (RANGE, MOD, NONE) | The filter type for this source | Must be one of the enum values mentioned \\ | NONE | RANGE |
 | serversidefilter.filter(source).range.size | Long | The Size of each range. Applicable only for Range Partitioning | Must be positive \\ | 0 | 5000000 |
 | serversidefilter.filter(source).range.partitions | String | The list of partitionIds to filte.Applicable only for Range Partitioning | Within a range "a-b" , a must be less than or equal to 0. Also, Both a and b must not be negative. The ranges used here follow the pattern \[a-b) | NONE | \[1,3-6\] (With the size set to 5M, the ranges 5M to(10M - 1) and 15M to (30M - 1) will be filtered) |
 | serversidefilter.filter(source).mod.numBuckets | Long | The number of buckets. Applicable only for MOD partitioning | Must be positive | NONE | 2 |
 | serversidefilter.filter(source).mod.buckets | String | The list of bucketIds to filter. Applicable only for MOD partitioning | For bucket range "a-b", both a and b must be less than numBuckets, "a" must be less than or equal to "b". Also, Both a and b must not be negative.The ranges used here follow the pattern \[a-b) | NONE | \[0\] (With numBuckets set to 2, all the even number keys will be filtered) |
 
-{anchor:clusterStaticConf}
+#{anchor:clusterStaticConf}
 
-h2. Shared State Cluster Configuration
+** Shared State Cluster Configuration
 
 Top level property name: databus.client.cluster
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | enabled | boolean | Enable cluster failover, shared persistence of checkpoint | false |
 | clusterServerList | string | Comma separated list of server:port that specifies zookeeper servers | empty |
 | sessionTimeoutMillis | int | Zookeeper session timeout in milliseconds | 5000 |
@@ -521,13 +520,13 @@ Top level property name: databus.client.cluster
 | name | string | Name of this databus client ,  ideally this should be unique within a group | default-name+randomInt |
 
 
-h2. Checkpoint Persistent Provider Configuration
+** Checkpoint Persistent Provider Configuration
 
-{anchor:cpPersistenceStaticConf}
+#{anchor:cpPersistenceStaticConf}
 
-h3. Static Configuration
+*** Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | existing | com.linkedin.databus.client.pub.CheckpointPersistenceProvider | A spring-wired existing checkpoint persistence provider if one has been specified. {{type}} needs to be {{EXISTING}} for this property to have an effect. NOTE: This is meaningful only for Spring-wired configurations. | *null* |
 | fileSystem | [File-system Checkpoint Persistence Provider Static Configuration|#fsCpPersistenceStaticConf] | The static configuration for the file system checkpoint persistence provider. {{type}} needs to be {{FILE_SYSTEM}} for this property to have an effect. | |
 | shared | [Shared-state Checkpoint Persistence Provider Static Configuration|#shCpPersitenceStaticConf] | The static configuration for the shared state checkpoint persistence provider. {{type}} needs to be {{SHARED}} for this property to have an effect. [Shared State Cluster|#clusterStaticConf] must be appropriately configured. \\
@@ -540,46 +539,46 @@ Note that if mode=SHARED and databus.client.cluster.enabled=false or if databus.
 * NONE specifies not to persist checkpoints (*Use at your own risk\!*) | FILE_SYSTEM |
 | clearBeforeUse | Boolean | A flag that indicates whether to clear any existing persisted checkpoints on first use | false |
 
-{anchor:cpPersistenceRuntimeConf}
+#{anchor:cpPersistenceRuntimeConf}
 
-h3. Runtime Configuration
+*** Runtime Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | fileSystem | [File-system Checkpoint Persistence Provider Runtime Configuration|#fsCpPersistenceRuntimeConf] | Runtime configuration for the file system checkpoint persistence provider | |
 
-h3. File System Checkpoint Persistence Provider Configuration
+*** File System Checkpoint Persistence Provider Configuration
 
-{anchor:fsCpPersistenceStaticConf}
+#{anchor:fsCpPersistenceStaticConf}
 
-h4. Static Configuration
+**** Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | rootDirectory | String | The root directory for all checkpoint files. | ./databus2-checkpoints |
 | runtime | [File-system Checkpoint Persistence Provider Runtime Configuration|#fsCpPersistenceRuntimeConf] | The runtime configuration properties | |
 
-{anchor:fsCpPersistenceRuntimeConf}
+#{anchor:fsCpPersistenceRuntimeConf}
 
-h4. Runtime Configuration
+**** Runtime Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type |Description | Default value |
 | historySize | Integer | The number of archived checkpoints to store | 5 |
 | historyEnabled | Boolean | A flag that indicates if the provider should archive previously-persisted checkpoints | true |
 
-{anchor:shCpPersitenceStaticConf}
+#{anchor:shCpPersitenceStaticConf}
 
-h3. Shared Checkpoint Persistence Provider Configuration
+*** Shared Checkpoint Persistence Provider Configuration
 
-h4. Static Configuration
+**** Static Configuration
 
-|| Property name \\ || Type \\ || Description \\ || Default value \\ ||
+| Property name \\ | Type \\ | Description \\ | Default value \\ |
 | maxNumWritesSkipped \\ | int \\ | Specifies the number of checkpoint persistence skipped before committing to shared storage \\ | 0 \\ |
 | sharedDirectory (not available) \\ | string \\ | Specifies the directory within zookeeper where shared data is written \\ | shareddata \\ |
 
-{anchor:sourcesConnStaticConf}
+#{anchor:sourcesConnStaticConf}
 
-h2. Databus Sources Connection Static Configuration
+** Databus Sources Connection Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | checkpointThresholdPct | Double | The percentage of event buffer occupancy that will trigger a checkpoint attempt. This is to ensure that we can make progress in large event windows without having to reprocess them entirely in case of a failure. | 90.0 |
 | consumerParallelism | Integer | Max number of consumers that can be called in parallel to process an event | 1 |
 | consumerTimeBudgetMs | Integer | Max time that a consumer should use to process an event before it is considered failed | 300000 |
@@ -595,9 +594,9 @@ SleepIncDelta=1000 (1 sec) \\ |
 Note: freeBufferThreshold + checkPointThresholdPct/100*bufferCapacityInBytes&nbsp; < bufferCapacityInBytes \\ | 10000 \\ |
 | enablePullerMessageQueueLogging | Boolean \\ | Enable Logging of State transitions for the relay and bootstrap puller threads. This is useful to validate State transitions issues in the relay and bootstrap puller threads. (Note: This could be excessive logging ) \\ | false \\ |
 
-h2. Databus Client Cluster Static Configuration
-{anchor:clientClusterStaticConf}
-|| Property name || Type || Description || Default value ||
+** Databus Client Cluster Static Configuration
+#{anchor:clientClusterStaticConf}
+| Property name | Type | Description | Default value |
 | clusterName | String | Name of the client Cluster. | "" |
 | zkAddr | String | ZK HostPort config seperated by colon | "" |
 | numPartitions | long | Total number of partitions for this cluster | 1 |
@@ -606,21 +605,21 @@ h2. Databus Client Cluster Static Configuration
 | checkpointIntervalMs \\ | long \\ | Minimum time interval in ms that between successive checkpoint persistence \\ | 5*60*1000 \\ |
 
 
-h2. Logging Consumer Configuration
+** Logging Consumer Configuration
 
-{anchor:loggingConsumerStaticConf}
+#{anchor:loggingConsumerStaticConf}
 
-h3. Static Configuration
+*** Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | runtime | [Logging Consumer Runtime Configuration|#loggingConsumerRuntimeConf] | Runtime configuration properties | |
 | logTypedValue | Boolean | A flag that indicates if the consumer should log the typed value of data events as JSON | false |
 
-{anchor:loggingConsumerRuntimeConf}
+#{anchor:loggingConsumerRuntimeConf}
 
-h3. Runtime Configuration
+*** Runtime Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | enabled | Boolean | A flag that indicates if the consumer is enabled | true |
 | logLevel | FATAL, ERROR, WARN, INFO, DEBUG, TRACE, OFF | The logging level to be used by the consumer | INFO |
 | verbosity | EVENTS_ONLY, EVENT_WINDOWS, ALL | The verbosity of the consumer, that is, which events are to be logged.
@@ -630,15 +629,15 @@ h3. Runtime Configuration
 | validityCheckEnabled | Boolean | A flag that indicates if the consumer should check the validity of the events it gets | true |
 
 
-h1. Common Configuration Options
+* Common Configuration Options
 
-h2. Netty Serving Container Configuration
+** Netty Serving Container Configuration
 
-{anchor:serverContainerStaticConf}
+#{anchor:serverContainerStaticConf}
 
-h3. Static Configuration
+*** Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | httpPort | Integer | HTTP port to listen on | 8080 |
 | id | Integer | Container ID | Hash(hostname) + port |
 | inboundEventsStatsCollector | [Event traffic statistics collector static configuration|#eventsStatsCollectorStaticConf] | Static configuration of the statistics collector for the inbound event traffic | |
@@ -651,12 +650,11 @@ h3. Static Configuration
 | writeTimeoutMs | Long | Timeout for confirmation from the peer when sending a response | 15000 |
 | tcp | [TCP Static Config|#tcpStaticConf] | Static configuration for the TCP command interface | |
 
+#{anchor:serverContainerRuntimeConf}
 
-{anchor:serverContainerRuntimeConf}
+*** Runtime Configuration
 
-h3. Runtime Configuration
-
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | defaultExecutor | [Executor Runtime Configuration|#executorRuntimeConfig] | Runtime configuration for the request executor threads pool | |
 | ioExecutor | [Executor Runtime Configuration|#executorRuntimeConfig] | Runtime configuration for the io threads pool | |
 | statsCollector | [Netty Statistics Collector Runtime Configuration|#nettyStatsCollectorRuntimeConf] | Runtime configuration for the statistics collector | |
@@ -668,55 +666,55 @@ h3. Runtime Configuration
 
 Example
 
-{code}
+#+BEGIN_EXAMPLE
 databus.relay.container.requestProcessingBudgetMs = 60000
 databus.relay.container.defaultExecutor.maxThreadsNum = 200
 databus.relay.container.defaultExecutor.coreThreasdNum = 100
 databus.client.container.statsCollector.enabled = false
-{code}
+#+END_EXAMPLE
 
-{anchor:executorRuntimeConfig}
+#{anchor:executorRuntimeConfig}
 
-h3. Executor Runtime Configuration
+*** Executor Runtime Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | maxThreadsNum | Integer | The maximum number of threads | 100 |
 | coreThreadsNum | Integer | The default number of threads | 50 |
 | keepAliveMs | Integer | The time in milliseconds to keep an idle thread above the {{coreThreadsNum}} threshold idle before killing them | 60000 |
 
-h3. Netty Statistics Collector Configuration
+*** Netty Statistics Collector Configuration
 
-{anchor:nettyStatsCollectorStaticConf}
+#{anchor:nettyStatsCollectorStaticConf}
 
-h4. Static Configuration
+**** Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | runtime | [Netty Statistics Collector Runtime Configuration|#nettyStatsCollectorRuntimeConf] | Runtime configuration for container statistics collection | |
 
 
-{anchor:nettyStatsCollectorRuntimeConf}
+#{anchor:nettyStatsCollectorRuntimeConf}
 
-h4. Runtime Configuration
+**** Runtime Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | enabled | Boolean | Enables/disables container statistics collection | true |
 
-{anchor:jmxStaticConf}
+#{anchor:jmxStaticConf}
 
-h3. JMX Static Configuration
+*** JMX Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | rmiEnabled | Boolean | A flag if the RMI connector is to be enabled | true |
 | jmxServicePort | Integer | The port for the JMX service | 9999 |
 | jmxServiceHost | String | The hostname for the JMX service | localhost |
 | rmiRegistryPort | Integer | The port of the RMI registry where the JMX server will be registered | 1099 |
 | rmiRegistryHost | String | The hostname of the RMI registry where the JMX server will be registered | localhost |
 
-{anchor:eventBufferStaticConf}
+#{anchor:eventBufferStaticConf}
 
-h2. Event Buffer Static Configuration
+** Event Buffer Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | allocationPolicy | HEAP_MEMORY, DIRECT_MEMORY, MMAPPED_MEMORY | Allocation policy for the eventBuffer. Controls if the event buffer should be allocated as a jvm heap buffer, direct buffer (not GC-ed) or mmapped buffer. | MMAPPED_MEMORY if maxSize > 10000; HEAP_MEMORY otherwise |
 | defaultMemUsage | Double | The fraction of available memory to be used by the event buffer if no {{maxSize}} has been explicitly specified | 0.75 |
 | maxIndividualBufferSize | Integer | The maximum size of one single sub-buffer in the event buffer for data | 500000000 |
@@ -728,71 +726,71 @@ h2. Event Buffer Static Configuration
 | existingBuffer | com.linkedin.databus.core.DbusEventBuffer | Dependency injection to an existing event buffer \\
 NOTE: Only meaningful in Spring configurations | none |
 
-{code}
+#+BEGIN_EXAMPLE
 databus.relay.eventBuffer.maxSize=2048000000
 databus.client.eventBuffer.maxSize=10000000
-{code}
+#+END_EXAMPLE
 
 
-h2. Events Statistics Collector Configuration
+** Events Statistics Collector Configuration
 
-{anchor:eventsStatsCollectorStaticConf}
+#{anchor:eventsStatsCollectorStaticConf}
 
-h3. Static configuration
+*** Static configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | runtime | [Events Statistics Collector Runtime Configuration|#eventsStatsCollectorRuntimeConf] | Runtime configuration for container statistics collection | |
 
 
-{anchor:eventsStatsCollectorRuntimeConf}
+#{anchor:eventsStatsCollectorRuntimeConf}
 
-h3. Runtime configuration
+*** Runtime configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | enabled | Boolean | Enables/disables events statistics collection | true |
 
 
-h2. HTTP Calls Statistics Collector Configuration
+** HTTP Calls Statistics Collector Configuration
 
-{anchor:relayHttpStatsCollectorStaticConf}
+#{anchor:relayHttpStatsCollectorStaticConf}
 
-h3. Static Configuration
+*** Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | runtime | [HTTP Calls Statistics Collector|#relayHttpStatsCollectorRuntimeConf] | Runtime configuration | |
 
-{anchor:relayHttpStatsCollectorRuntimeConf}
+#{anchor:relayHttpStatsCollectorRuntimeConf}
 
-h3. Runtime Configuration
+*** Runtime Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | enabled | Boolean | A flag that indicates if the statistics collector is enabled and if it will update the stats counters | false |
 
-{anchor:tcpStaticConf}
+#{anchor:tcpStaticConf}
 
-h2. TCP Static Configuration
+** TCP Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | enabled | Boolean | A flag if the TCP command interface is to be enabled | false |
 | port | int | The port for the TCP command interface | 8180 |
 
 
-{anchor:serverConf}
+#{anchor:serverConf}
 
-{anchor:retriesStaticConf}
+#{anchor:retriesStaticConf}
 
-h2. Retries Configuration
+** Retries Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | initSleep | Long | base sleep (when no errors) in milliseconds | 0 |
 | maxSleep | Long | the maximum sleep between retries in milliseconds | 60000 |
 | sleepIncFactor | Double | The exponential increase part in the sleep | 2.0 |
 | sleepIncDelta | Long | The linear increase part in the sleep | 1 |
 | maxRetryNum | Integer | Max number of error retries before giving up; < 0 infinite retries | 10 |
 
-h2. Server Configuration
+** Server Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | host | String | Host name or IP address of the server | localhost |
 | id | Integer | Container ID of the server | \-1 |
 | name | String | A name that identifies the server | {{host}}\[{{id}}\] |
@@ -800,6 +798,3 @@ h2. Server Configuration
 | sources | String | Comma-separated list of sources supported by the server | *empty* |
 
 
-h1. List of all top-level properties
-
-* Relay Java properties: [http://svn.corp.linkedin.com:8070/viewvc/netrepo/databus2/trunk/config/relay-config-template.properties?view=markup]
