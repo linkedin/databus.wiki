@@ -168,7 +168,7 @@ databus.relay.schemaRegistry.type = FILE_SYSTEM
 
 ** File System Schema Registry Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | schemaDir | String | The path to the schema registry directory; if relative, the default start directory is used | ./schemas_registry |
 | refreshPeriodMs | Long | The time in milliseconds between checks for changes in the schema registry directory | 3600000 |
 
@@ -179,13 +179,13 @@ databus.relay.schemaRegistry.fileSystem.schemaDir = /var/share/databus/schemas_r
 databus.relay.schemaRegistry.fileSystem.refreshPeriodMs = 60000
 #+END_EXAMPLE
 
-* Relay DataSources Configuration
+** Relay DataSources Configuration
 
-{anchor:dataSources}
+#CUSTOM_ID: <<dataSources>>
 
-** Relay DataSources Static Configuration
+*** Relay DataSources Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | sequenceNumbersHandler | [SCN Handler Static Configuration|#sequenceNumberHandler] | Configuration for the SCN Handler | |
 
 *Example*
@@ -194,13 +194,13 @@ databus.relay.schemaRegistry.fileSystem.refreshPeriodMs = 60000
 databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 #END_EXAMPLE
 
-* SequenceNumberHandler Configuration
+** SequenceNumberHandler Configuration
 
-{anchor:sequenceNumberHandler}
+#CUSTOM_ID: <<sequenceNumberHandler>>
 
-** MaxSequenceNumberHandler Static Configuration
+*** MaxSequenceNumberHandler Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | file | [MaxScnStorage|#scnNumberLocation] | Configuration for the location to store max scnHandler | |
 
 *Example*
@@ -209,13 +209,13 @@ databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 #+END_EXAMPLE
 
-* SCN storage Configuration
+** SCN storage Configuration
 
-{anchor:scnNumberLocation}
+#CUSTOM_ID: <<scnNumberLocation>>
 
-** Max SCN&nbsp; storage Static Configuration
+*** Max SCN storage Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | key | String | Name(prefix) of the file used for store the SCN | "MaxSCN" |
 | scnDir | String | Directory where the SCN will be stored | "databus2-maxscn" |
 | initVal | Long | Initial scn value(on start) \\ | 0 |
@@ -230,15 +230,15 @@ databus.relay.dataSources.sequenceNumbersHandler.file.initVal=100
 databus.relay.dataSources.sequenceNumbersHandler.file.flushItvl=1
 #+END_EXAMPLE
 
-{anchor:randomProducerStaticConf}
+#CUSTOM_ID: <<randomProducerStaticConf>>
 
-* Random Producer Static Configuration
+*** Random Producer Static Configuration
 
-{anchor:DatabaseSourcesStaticConf}
+#CUSTOM_ID: <<DatabaseSourcesStaticConf>>
 
 * Database Sources Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | name | String | The name of the source database | *required* |
 | uri | String | Database JDBC connection URI | *required* |
 | slowSourceQueryThreshold | Integer | The max time in ms with no updates after which the database event puller switches to slow source mode. | 3000 |
@@ -250,54 +250,53 @@ databus.relay.dataSources.sequenceNumbersHandler.file.flushItvl=1
 | txnsPerChunk \\ | long \\ | Number of Txns to be fetched for each relay query during TXN based chunking \\ | 20000 \\ |
 | maxScnDelayMs \\ | long \\ | Delay between successive maxScn queries by the relay \\ | 300000 |
 
+#CUSTOM_ID: <<maxScnHandlerStaticConf>>
 
-{anchor:maxScnHandlerStaticConf}
+** MaxSCN Handler Static Configuration
 
-* MaxSCN Handler Static Configuration
-
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | type | DISABLED, FILE, EXISTING | Type of of the MaxSCN handler | FILE |
 | file | [File-Based MaxSCN Handler Static Configuration|#fileMaxScnHandlerStaticConf] | The configuration for the file-system based MaxSCN handler; used only if {{getType()}} returns {{FILE}}. | |
 | existing | | Wired MaxSCN handler; used only if {{getType()}} returns {{EXISTING}}. This setting makes sense only of Spring-based configuration. | |
 
-{anchor:fileMaxScnHandlerStaticConf}
+#{anchor:fileMaxScnHandlerStaticConf}
 
 ** File-Based MaxSCN Handler Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | key | String | the name of the file used for storing the SCN | MaxSCN |
 | scnDir | String | the directory where the SCN will be saved | databus2-maxscn |
 | initVal | Long | the initial scn value if none is persisted on disk | 0 |
 | flushItvl | Long | the number of SCN updates before the SCN is persisted to disk | 1 |
 
-{anchor:logicalSrcStaticConf}
+#{anchor:logicalSrcStaticConf}
 
-* Logical Source Static Configuration
+** Logical Source Static Configuration
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | id | Short | Globally unique source id | *required* |
 | name | String | Fully qualified source name as specified by the Avro schema for the source | *required* |
 | uri | String | DB connection URI (table name) | *required* |
 | partitionFunction | String | Partitioning function spec | *empty* |
 
--* Bootstrap Drop Source Configuration
+* Bootstrap Drop Source Configuration
 
-* BootstrapDB Configuration
+** BootstrapDB Configuration
 
-Property prefix: {{bootstrap.}}
+Property prefix: "bootstrap."
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | bootstrapDBHostname | String | The hostname of the Bootstrap DB server | localhost |
 | bootstrapDBPassword | String | The password for access to the Bootstrap DB | bootstrap |
 | bootstrapDBUsername | String | The user name for access to the Bootstrap DB | bootstrap |
 
--* Bootstrap Reader Configuration
+* Bootstrap Reader Configuration
 
-* BootstrapDB and Schema Configuration
+** BootstrapDB and Schema Configuration
 
-Property prefix: {{databus.reader}}
+Property prefix: "databus.reader"
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description |Default value |
 | bootstrap.bootstrapDBHostname | String | The hostname of the Bootstrap DB server | localhost |
 | bootstrap.bootstrapDBPassword | String | The password for access to the Bootstrap DB | bootstrap |
 | bootstrap.bootstrapDBUsername | String | The user name for access to the Bootstrap DB | bootstrap |
@@ -305,11 +304,11 @@ Property prefix: {{databus.reader}}
 | schemaRegistry.type | String/enum | Schema Source Type | FILE_SYSTEM |
 | schemaRegistry.fileSystem.schemaDir | String | Schema Location | ./schemas_registry |
 
- Query Configuration
+** Query Configuration
 
 Property prefix: {{databus.query}}
 
-|| Property name || Type || Description || Default value ||
+| Property name | Type | Description | Default value |
 | SourceId | Integer | The SourceId to query | 0 |
 | SourceName | String | The SourceName to query | _empty_ |
 | tablePrefix | String | Log Table (log_) or Source Table (tab_) | _empty_ |
@@ -320,21 +319,21 @@ Property prefix: {{databus.query}}
 | minValue | Integer | Min Value of the range Query ( isRangeQuery = true) | 0 |
 | maxValue | Integer | Max Value of the range Query ( isRangeQuery = true) | 0 |
 
-h1. Bootsrap Utils Configuration
+* Bootsrap Utils Configuration
 
-{anchor:bootstrapSeederStaticConf}
+#{anchor:bootstrapSeederStaticConf}
 
-h2. BootstrapDBType
-{anchor:bootstrapDBType}
-|| Type || Definition ||
+** BootstrapDBType
+#{anchor:bootstrapDBType}
+| Type | Definition |
 | BOOTSTRAP_CATCHUP_APPLIER_RUNNING | This is a bootstrap DB which has not been seeded for the source and is run in catchup mode. Both log tables and snapshot tables for the source are being populated by bootstrap producer and applier respectively. |
 | BOOTSTRAP_CATCHUP_APPLIER_NOT_RUNNING | This is a bootstrap DB which has not been seeded for the source and is run in catchup mode. Only log tables for the source are being populated by bootstrap producer and applier is not running |
 | BOOTSTRAP_FULL | This is the regular bootstrap DB which has been seeded for the source and producer/applier is running |
 
-h2. Bootstrap Cleaner Static Configuration
+** Bootstrap Cleaner Static Configuration
 
-Property prefix: {{databus.bootstrap.cleaner}}
-|| Property name || Type || Description || Default value ||
+Property prefix: "databus.bootstrap.cleaner"
+| Property name | Type | Description | Default value |
 | enable | Boolean | Enable bootstrap Cleaner | true |
 | bootstrapTypeDefault | [BootstrapDBType|#bootstrapDBType] | Bootstrap DB Type | BOOTSTRAP_FULL |
 | bootstrapTypeOverride | Map<String,[BootstrapDBType|#bootstrapDBType] > | Source specific override of bootstrapDB types | empty |
@@ -347,37 +346,37 @@ Property prefix: {{databus.bootstrap.cleaner}}
 | diskSpaceTrigger | [DiskSpaceTriggerConfig|#diskSpaceTriggerConfig] | DiskSpaceTrigger Configuration | |
 | periodicTrigger | [PeriodicTriggerConfig|#periodicTriggerConfig] | PeriodicTrigger Configuration | |
 
-h3. DiskSpaceTrigger Config
-{anchor:diskSpaceTriggerConfig}
-|| Property name || Type || Description || Default value ||
+*** DiskSpaceTrigger Config
+#{anchor:diskSpaceTriggerConfig}
+| Property name | Type | Description | Default value |
 | enable | boolean | Enable disk-space trigger | true |
 | runIntervalSeconds | long | Delay between successive disk space utilization checks | 1 hour |
 | availableThresholdPercent | double | Threshold percentage of available space | 25.0 ( If disk space is more than 75%, then cleaner will run |
 | bootstrapDBDrive | String | MySQL installation drive | /mnt/u001 |
 
-h3. Periodic Config
-{anchor:periodicTriggerConfig}
-|| Property name || Type || Description || Default value ||
+*** Periodic Config
+#{anchor:periodicTriggerConfig}
+| Property name | Type | Description | Default value |
 | enable | boolean | Enable periodic trigger | true |
 | runIntervalSeconds | long | Delay between successive cleanup | 1 day |
 | runOnStart | boolean | Run cleaner immediately on startup of bootstrap producer | false |
 
-h3. Retention Config
-{anchor:retentionConfig}
-|| Property name || Type || Description || Default value ||
+*** Retention Config
+#{anchor:retentionConfig}
+| Property name | Type | Description | Default value |
 | retentionType | [retentionType|#retentionType] | Retention type | RETENTION_SECONDS |
 | retentionQuantity | long | For Retention_Seconds, this is retain_seconds, For retention_logs, this is numLogsToRetain | 2 weeks |
 
-h3. RetentionType
-{anchor:retentionType}
-|| Type || Definition ||
+*** RetentionType
+#{anchor:retentionType}
+| Type | Definition |
 | NO_CLEANUP | Dont run cleaner |
 | RETENTION_SECONDS | Retain based on timestamps |
 | RETENTION_LOGS | Retain based on number of log tables |
 
-h2. Bootstrap Seeder Static Configuration
+** Bootstrap Seeder Static Configuration
 
-Property prefix: {{databus.seed}}
+Property prefix: "databus.seed"
 
 || Property name || Type || Description || Default value ||
 | bootstrap.bootstrapDBHostname | String | The hostname of the Bootstrap DB server | localhost |
