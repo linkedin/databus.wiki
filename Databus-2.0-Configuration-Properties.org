@@ -335,16 +335,16 @@ Property prefix: "databus.query""
 Property prefix: "databus.bootstrap.cleaner"
 | Property name | Type | Description | Default value |
 | enable | Boolean | Enable bootstrap Cleaner | true |
-| bootstrapTypeDefault | [BootstrapDBType|#bootstrapDBType] | Bootstrap DB Type | BOOTSTRAP_FULL |
-| bootstrapTypeOverride | Map<String,[BootstrapDBType|#bootstrapDBType] > | Source specific override of bootstrapDB types | empty |
-| retentionDefault | [retentionConfig|#retentionConfig] | Default Retention Config | |
-| retentionOverride | Map<String,[retentionConfig|#retentionConfig]> | Source specific overrides for retention configs | empty |
+| bootstrapTypeDefault | [BootstrapDBType#bootstrapDBType] | Bootstrap DB Type | BOOTSTRAP_FULL |
+| bootstrapTypeOverride | Map<String,[BootstrapDBType#bootstrapDBType] > | Source specific override of bootstrapDB types | empty |
+| retentionDefault | [retentionConfig#retentionConfig] | Default Retention Config | |
+| retentionOverride | Map<String,[retentionConfig#retentionConfig]> | Source specific overrides for retention configs | empty |
 | enableOptimizeTableDefault | Boolean | Enable Optimize table when tab table is cleaned up | false |
 | enableOptimizeTable | Map<String,Boolean> | Source specific overrides to enable Optimize table | empty |
 | enableForceTabTableCleanupDefault | Boolean | Force tab table to cleanup even if applier is not specified | false |
 | enableForceTabTableCleanup | Map<String,Boolean> | Source specific overrides to force tab table cleanup | empty |
-| diskSpaceTrigger | [DiskSpaceTriggerConfig|#diskSpaceTriggerConfig] | DiskSpaceTrigger Configuration | |
-| periodicTrigger | [PeriodicTriggerConfig|#periodicTriggerConfig] | PeriodicTrigger Configuration | |
+| diskSpaceTrigger | [DiskSpaceTriggerConfig#diskSpaceTriggerConfig] | DiskSpaceTrigger Configuration | |
+| periodicTrigger | [PeriodicTriggerConfig#periodicTriggerConfig] | PeriodicTrigger Configuration | |
 
 *** DiskSpaceTrigger Config
 #{anchor:diskSpaceTriggerConfig}
@@ -364,7 +364,7 @@ Property prefix: "databus.bootstrap.cleaner"
 *** Retention Config
 #{anchor:retentionConfig}
 | Property name | Type | Description | Default value |
-| retentionType | [retentionType|#retentionType] | Retention type | RETENTION_SECONDS |
+| retentionType | [retentionType#retentionType] | Retention type | RETENTION_SECONDS |
 | retentionQuantity | long | For Retention_Seconds, this is retain_seconds, For retention_logs, this is numLogsToRetain | 2 weeks |
 
 *** RetentionType
@@ -393,9 +393,8 @@ Property prefix: "databus.seed"
 | controller.keyTxnFileBufferSize(SOURCE) | Integer | Buffer Size for Writing KeyTxn file during Seeding | 0 |
 | controller.pKeyName(SOURCE) | String | Primary Key for the Source | key |
 | controller.pKeyIndex(SOURCE) | String | Primary Key Index for the Source | SOURCE_PK |
-| controller.endSrcKey(SOURCE) | String/Long \\ | End Source Key for the Source. If the seeding script completes seeding the row corresponding \\
-to this key, it will move on to the next source for seeding. \\ | Empty (full seeding) \\ |
-| controller.beginSrcKey(SOURCE) | String/Long | Starting Primary Key for Seeding. \\ | Empty(Use Oracle's minKey()) \\ |
+| controller.endSrcKey(SOURCE) | String/Long  | End Source Key for the Source. If the seeding script completes seeding the row corresponding to this key, it will move on to the next source for seeding. | Empty (full seeding) |
+| controller.beginSrcKey(SOURCE) | String/Long | Starting Primary Key for Seeding. | Empty(Use Oracle's minKey()) |
 
 #{anchor:bootstrapProducerConfiguration}
 
@@ -411,9 +410,9 @@ Property prefix: "databus.bootstrap.producer"
 | bootstrapDBHostname | String | The hostname of the Bootstrap DB server | localhost |
 | bootstrapDBPassword | String | The password for access to the Bootstrap DB | bootstrap |
 | bootstrapDBUsername | String | The user name for access to the Bootstrap DB | bootstrap |
-| bootstrapLogSize | Integer | The maximum number of rows in a bootstrap DB log_\* table. | 10000 |
-| client | [Client static configuration|#clientStaticConf] | The Databus client static configuration for the bootstrap producer | |
-| retryTimer \\ | [BootstrapDB Retry Configuration|https://github.com/linkedin/databus/wiki/Databus-2.0-Configuration-Properties#Databusv2.0ConfigurationProperties-RetriesConfiguration] | The retry configuration for MySQL DB errors seen by Producer/Applier | |
+| bootstrapLogSize | Integer | The maximum number of rows in a bootstrap DB log_* table. | 10000 |
+| client | [Client static configuration#clientStaticConf] | The Databus client static configuration for the bootstrap producer | |
+| retryTimer \\ | [BootstrapDB Retry Configuration https://github.com/linkedin/databus/wiki/Databus-2.0-Configuration-Properties#Databusv2.0ConfigurationProperties-RetriesConfiguration] | The retry configuration for MySQL DB errors seen by Producer/Applier | |
 
 *Example*
 
@@ -461,15 +460,15 @@ databus.bootstrap.server.db.container.httpPort=666
 Property prefix for standalone use: "databus.client"
 
 | Property name | Type | Description | Default value |
-| checkpointPersistence | [Checkpoint Persistent Provider Static Configuration|#cpPersistenceStaticConf] | The checkpoint persistent provider static configuration | |
-| connection | [Databus Sources Connection Static Configuration|#sourcesConnStaticConf] | A map from a comma-separated Databus source list to the connection static configuration for that list of sources | |
-| connectionDefaults | [Databus Sources Connection Static Configuration|#sourcesConnStaticConf] | The default static configuration for all Databus sources connections | |
-| container | [Netty Serving Container Static Configuration|#serverContainerStaticConf] | The Netty container static configuration |
-| cluster | [Shared state zookeeper cluster config|#clusterStaticConf] | Zookeeper cluster configuration | |
-| httpStatsCollector | [HTTP Calls Statistics Collector Configuration|#relayHttpStatsCollectorStaticConf] | The static configuration for statistics collector for all HTTP calls to the relays | |
-| loggingListener | [Logging Consumer Static Configuration|#loggingConsumerStaticConf] | Static configuration for the logging consumer | |
-| runtime | [Client Library Runtime Configuration|#clientRuntimeConf] | The client runtime configuration | |
-| clientCluster \\ | [Databus ClientCluster static configuration|#clientClusterStaticConf] \\ | Client Cluster configuration for load-balanced client clusters. More than one cluster can be configured. Each cluster is identified using an id as key. \\ | |
+| checkpointPersistence | [Checkpoint Persistent Provider Static Configuration#cpPersistenceStaticConf] | The checkpoint persistent provider static configuration | |
+| connection | [Databus Sources Connection Static Configuration#sourcesConnStaticConf] | A map from a comma-separated Databus source list to the connection static configuration for that list of sources | |
+| connectionDefaults | [Databus Sources Connection Static Configuration#sourcesConnStaticConf] | The default static configuration for all Databus sources connections | |
+| container | [Netty Serving Container Static Configuration#serverContainerStaticConf] | The Netty container static configuration |
+| cluster | [Shared state zookeeper cluster config#clusterStaticConf] | Zookeeper cluster configuration | |
+| httpStatsCollector | [HTTP Calls Statistics Collector Configuration#relayHttpStatsCollectorStaticConf] | The static configuration for statistics collector for all HTTP calls to the relays | |
+| loggingListener | [Logging Consumer Static Configuration#loggingConsumerStaticConf] | Static configuration for the logging consumer | |
+| runtime | [Client Library Runtime Configuration#clientRuntimeConf] | The client runtime configuration | |
+| clientCluster \\ | [Databus ClientCluster static configuration#clientClusterStaticConf] \\ | Client Cluster configuration for load-balanced client clusters. More than one cluster can be configured. Each cluster is identified using an id as key. \\ | |
 
 #{anchor:clientRuntimeConf}
 
@@ -478,12 +477,12 @@ Property prefix for standalone use: "databus.client"
 Property prefix for standalone use: "databus.client.runtime"
 
 | Property name | Type | Description | Default value |
-| bootstrap | [Client Bootstrapping Runtime Configuration|#clientBootstrappingRuntimeConf] | Runtime configuration for bootstrapping | |
-| checkpointPersistence | [Checkpoint Persistent Provider Runtime Configuration|#cpPersistenceRuntimeConf] | Runtime configuration for the checkpoint persistence provider | |
-| container | [Netty Serving Container Runtime Configuration|#serverContainerRuntimeConf] | Runtime configuration for the Netty serving container | |
-| httpStatsCollector | [HTTP Calls Statistics Collector Runtime Configuration|#relayHttpStatsCollectorRuntimeConf] | Runtime configuration for statistics collector for the HTTP calls to the relays | |
-| loggingListener | [Logging Consumer Runtime Configuration|#loggingConsumerRuntimeConf] | Runtime configuration for the logging consumer | |
-| relay | A map from a relay ID to a Relay [Server Configuration|#serverConf] | Server configuration for the available relays | *empty* |
+| bootstrap | [Client Bootstrapping Runtime Configuration#clientBootstrappingRuntimeConf] | Runtime configuration for bootstrapping | |
+| checkpointPersistence | [Checkpoint Persistent Provider Runtime Configuration#cpPersistenceRuntimeConf] | Runtime configuration for the checkpoint persistence provider | |
+| container | [Netty Serving Container Runtime Configuration#serverContainerRuntimeConf] | Runtime configuration for the Netty serving container | |
+| httpStatsCollector | [HTTP Calls Statistics Collector Runtime Configuration#relayHttpStatsCollectorRuntimeConf] | Runtime configuration for statistics collector for the HTTP calls to the relays | |
+| loggingListener | [Logging Consumer Runtime Configuration#loggingConsumerRuntimeConf] | Runtime configuration for the logging consumer | |
+| relay | A map from a relay ID to a Relay [Server Configuration#serverConf] | Server configuration for the available relays | *empty* |
 
 #{anchor:clientBootstrappingRuntimeConf}
 
@@ -491,7 +490,7 @@ Property prefix for standalone use: "databus.client.runtime"
 
 | Property name | Type | Description | Default value |
 | enabled | Boolean | A flag that indicates if bootstrapping is enabled | false |
-| service | A map from a bootstrap server ID to a Bootstrap [Server Configuration|#serverConf] | Server configuration for the bootstrap servers | *empty* |
+| service | A map from a bootstrap server ID to a Bootstrap [Server Configuration#serverConf] | Server configuration for the bootstrap servers | *empty* |
 
 ** Server Side Filtering Configuration
 
@@ -527,16 +526,15 @@ Top level property name: databus.client.cluster
 *** Static Configuration
 
 | Property name | Type | Description | Default value |
-| existing | com.linkedin.databus.client.pub.CheckpointPersistenceProvider | A spring-wired existing checkpoint persistence provider if one has been specified. {{type}} needs to be {{EXISTING}} for this property to have an effect. NOTE: This is meaningful only for Spring-wired configurations. | *null* |
-| fileSystem | [File-system Checkpoint Persistence Provider Static Configuration|#fsCpPersistenceStaticConf] | The static configuration for the file system checkpoint persistence provider. {{type}} needs to be {{FILE_SYSTEM}} for this property to have an effect. | |
-| shared | [Shared-state Checkpoint Persistence Provider Static Configuration|#shCpPersitenceStaticConf] | The static configuration for the shared state checkpoint persistence provider. {{type}} needs to be {{SHARED}} for this property to have an effect. [Shared State Cluster|#clusterStaticConf] must be appropriately configured. \\
-Note that if mode=SHARED and databus.client.cluster.enabled=false or if databus.client.cluster.clusterServerList is empty, a config exception is thrown. \\ | |
-| runtime | [Checkpoint Persistent Provider Runtime Configuration|#cpPersistenceRuntimeConf] | The runtime configuration for the checkpoint persistence provider | |
+| existing | com.linkedin.databus.client.pub.CheckpointPersistenceProvider | A spring-wired existing checkpoint persistence provider if one has been specified. 'type' needs to be 'EXISTING' for this property to have an effect. NOTE: This is meaningful only for Spring-wired configurations. | *null* |
+| fileSystem | [File-system Checkpoint Persistence Provider Static Configuration#fsCpPersistenceStaticConf] | The static configuration for the file system checkpoint persistence provider. 'type' needs to be 'FILE_SYSTEM' for this property to have an effect. | |
+| shared | [Shared-state Checkpoint Persistence Provider Static Configuration#shCpPersitenceStaticConf] | The static configuration for the shared state checkpoint persistence provider. 'type' needs to be 'SHARED' for this property to have an effect. [Shared State Cluster#clusterStaticConf] must be appropriately configured. Note that if mode=SHARED and databus.client.cluster.enabled=false or if databus.client.cluster.clusterServerList is empty, a config exception is thrown. | |
+| runtime | [Checkpoint Persistent Provider Runtime Configuration#cpPersistenceRuntimeConf] | The runtime configuration for the checkpoint persistence provider | |
 | type | FILE_SYSTEM, SHARED, EXISTING, NONE | The type of the checkpoint persistence provider.
 * FILE_SYSTEM specifies to store the checkpoints in a directory on a local file system
 * SHARED specifies to store the checkpoints in shared state; in the current implementation Zookeeper provides the shared-state storage
 * EXISTING specifies to use a Spring-wired checkpoint persistence provider
-* NONE specifies not to persist checkpoints (*Use at your own risk\!*) | FILE_SYSTEM |
+* NONE specifies not to persist checkpoints (*Use at your own risk*) | FILE_SYSTEM |
 | clearBeforeUse | Boolean | A flag that indicates whether to clear any existing persisted checkpoints on first use | false |
 
 #{anchor:cpPersistenceRuntimeConf}
@@ -544,7 +542,7 @@ Note that if mode=SHARED and databus.client.cluster.enabled=false or if databus.
 *** Runtime Configuration
 
 | Property name | Type | Description | Default value |
-| fileSystem | [File-system Checkpoint Persistence Provider Runtime Configuration|#fsCpPersistenceRuntimeConf] | Runtime configuration for the file system checkpoint persistence provider | |
+| fileSystem | [File-system Checkpoint Persistence Provider Runtime Configuration#fsCpPersistenceRuntimeConf] | Runtime configuration for the file system checkpoint persistence provider | |
 
 *** File System Checkpoint Persistence Provider Configuration
 
@@ -554,7 +552,7 @@ Note that if mode=SHARED and databus.client.cluster.enabled=false or if databus.
 
 | Property name | Type | Description | Default value |
 | rootDirectory | String | The root directory for all checkpoint files. | ./databus2-checkpoints |
-| runtime | [File-system Checkpoint Persistence Provider Runtime Configuration|#fsCpPersistenceRuntimeConf] | The runtime configuration properties | |
+| runtime | [File-system Checkpoint Persistence Provider Runtime Configuration#fsCpPersistenceRuntimeConf] | The runtime configuration properties | |
 
 #{anchor:fsCpPersistenceRuntimeConf}
 
@@ -582,17 +580,15 @@ Note that if mode=SHARED and databus.client.cluster.enabled=false or if databus.
 | checkpointThresholdPct | Double | The percentage of event buffer occupancy that will trigger a checkpoint attempt. This is to ensure that we can make progress in large event windows without having to reprocess them entirely in case of a failure. | 90.0 |
 | consumerParallelism | Integer | Max number of consumers that can be called in parallel to process an event | 1 |
 | consumerTimeBudgetMs | Integer | Max time that a consumer should use to process an event before it is considered failed | 300000 |
-| eventBuffer | [Event Buffer Static Configuration|#eventBufferStaticConf] | The relay event buffer static configuration. Currently, this is also used for the bootstrapping event buffer. | |
-| pullerRetries | [Retries Static Configuration|#retriesStaticConf] | Pull requests and error retries configuration when talking to the relays or bootstrap servers. NOTE: {{initSleep}} is used to determine the sleep between subsequent pull requests from the relay | initSleep=100 |
-| bsPullerRetriesBeforeCkptCleanup | [Retries Static Configuration|#Databusv2.0ConfigurationProperties-retriesStaticConf] | Retry configuration for bootstrap Puller to try connecting to the same server and preserving the checkpoint. If the retry expires, then bootstrapPuller will try connecting to other servers and reset bootstrap info in the checkpoint \\ | numRetries=3 \\ |
-| bsPullerRetriesBeforeCkptCleanup | [Retries Static Configuration|#retriesStaticConf] | Bootstrap Puller retry on the same server before switching to a new server and restarting bootstrap | initSleep=1sec \\
-numRetries=25 \\
-sleepIncFactor=1 \\
-SleepIncDelta=1000 (1 sec) \\ |
-| dispatcherRetries | [Retries Static Configuration|#retriesStaticConf] | Error retries configuration calling the consumer code | |
-| freeBufferThreshold \\ | Integer \\ | The minimum amount of free space in client buffer (specified in bytes) required for the Relay and/or Bootstrap Puller threads to initiate requests to the relay /bootstrap servers. \\
-Note: freeBufferThreshold + checkPointThresholdPct/100*bufferCapacityInBytes&nbsp; < bufferCapacityInBytes \\ | 10000 \\ |
-| enablePullerMessageQueueLogging | Boolean \\ | Enable Logging of State transitions for the relay and bootstrap puller threads. This is useful to validate State transitions issues in the relay and bootstrap puller threads. (Note: This could be excessive logging ) \\ | false \\ |
+| eventBuffer | [Event Buffer Static Configuration#eventBufferStaticConf] | The relay event buffer static configuration. Currently, this is also used for the bootstrapping event buffer. | |
+| pullerRetries | [Retries Static Configuration#retriesStaticConf] | Pull requests and error retries configuration when talking to the relays or bootstrap servers. NOTE: {{initSleep}} is used to determine the sleep between subsequent pull requests from the relay | initSleep=100 |
+| bsPullerRetriesBeforeCkptCleanup | [Retries Static Configuration#Databusv2.0ConfigurationProperties-retriesStaticConf] | Retry configuration for bootstrap Puller to try connecting to the same server and preserving the checkpoint. If the retry expires, then bootstrapPuller will try connecting to other servers and reset bootstrap info in the checkpoint | numRetries=3  |
+| bsPullerRetriesBeforeCkptCleanup | [Retries Static Configuration#retriesStaticConf] | Bootstrap Puller retry on the same server before switching to a new server and restarting bootstrap | initSleep=1sec,
+numRetries=25, sleepIncFactor=1, SleepIncDelta=1000 (1 sec) |
+| dispatcherRetries | [Retries Static Configuration#retriesStaticConf] | Error retries configuration calling the consumer code | |
+| freeBufferThreshold | Integer | The minimum amount of free space in client buffer (specified in bytes) required for the Relay and/or Bootstrap Puller threads to initiate requests to the relay /bootstrap servers. \\
+Note: freeBufferThreshold + checkPointThresholdPct/100*bufferCapacityInBytes&nbsp; < bufferCapacityInBytes  | 10000 |
+| enablePullerMessageQueueLogging | Boolean | Enable Logging of State transitions for the relay and bootstrap puller threads. This is useful to validate State transitions issues in the relay and bootstrap puller threads. (Note: This could be excessive logging ) | false |
 
 ** Databus Client Cluster Static Configuration
 #{anchor:clientClusterStaticConf}
@@ -601,8 +597,8 @@ Note: freeBufferThreshold + checkPointThresholdPct/100*bufferCapacityInBytes&nbs
 | zkAddr | String | ZK HostPort config seperated by colon | "" |
 | numPartitions | long | Total number of partitions for this cluster | 1 |
 | quorum | long | Minimum number of nodes to be active before partitions can be allocated | 1 |
-| \-maxCkptWritesSkipped\- | int | Number of checkpoints that can skipped before persisting the progress in ZooKeeper. | 0 |
-| checkpointIntervalMs \\ | long \\ | Minimum time interval in ms that between successive checkpoint persistence \\ | 5*60*1000 \\ |
+| maxCkptWritesSkipped | int | Number of checkpoints that can skipped before persisting the progress in ZooKeeper. | 0 |
+| checkpointIntervalMs  | long | Minimum time interval in ms that between successive checkpoint persistence  | 5*60*1000 |
 
 
 ** Logging Consumer Configuration
@@ -612,7 +608,7 @@ Note: freeBufferThreshold + checkPointThresholdPct/100*bufferCapacityInBytes&nbs
 *** Static Configuration
 
 | Property name | Type | Description | Default value |
-| runtime | [Logging Consumer Runtime Configuration|#loggingConsumerRuntimeConf] | Runtime configuration properties | |
+| runtime | [Logging Consumer Runtime Configuration#loggingConsumerRuntimeConf] | Runtime configuration properties | |
 | logTypedValue | Boolean | A flag that indicates if the consumer should log the typed value of data events as JSON | false |
 
 #{anchor:loggingConsumerRuntimeConf}
