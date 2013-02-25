@@ -79,17 +79,17 @@ Sample Java properties configuration (can be used with the "-p" command-line opt
 Property prefix: "databus.relay"
 
 | Property name | Type | Description | Default value |
-| container | [Netty Serving Container Static Configuration|#serverContainerStaticConf] | Configuration options for the relay netty container | |
-| eventBuffer | [Event Buffer Static Configuration|#eventBufferStaticConf] | Configuration options for the relay event buffer | |
-| eventLogReaderConfig | [Event Reader Static Configuration|#eventLogReaderStaticConf] | Configuration options for the event log reader | |
-| eventLogWriterConfig | [Event Writer Static Configuration|#eventLogWriterStaticConf] | Configuration options for the event log writer | |
-| httpStatsCollector | [HTTP Calls Statistics Collector Static Configuration|#relayHttpStatsCollectorStaticConf] | Configuration options for the HTTP calls statistics collector | |
-| randomProducer | [Random Event Producer Static Configuration|#randomProducerStaticConf] | Configuration options for the relay random events producer (testing) | |
-| runtime | [Relay Runtime Configuration|#relayRuntimeConf] | Relay runtime configuration options | |
-| schemaRegistry | [Schema Registry Static Configuration|#schemaRegistryStaticConf] | Configuration options for the schema registry | |
+| container | [Netty Serving Container Static Configuration#serverContainerStaticConf] | Configuration options for the relay netty container | |
+| eventBuffer | [Event Buffer Static Configuration#eventBufferStaticConf] | Configuration options for the relay event buffer | |
+| eventLogReaderConfig | [Event Reader Static Configuration#eventLogReaderStaticConf] | Configuration options for the event log reader | |
+| eventLogWriterConfig | [Event Writer Static Configuration#eventLogWriterStaticConf] | Configuration options for the event log writer | |
+| httpStatsCollector | [HTTP Calls Statistics Collector Static Configuration#relayHttpStatsCollectorStaticConf] | Configuration options for the HTTP calls statistics collector | |
+| randomProducer | [Random Event Producer Static Configuration#randomProducerStaticConf] | Configuration options for the relay random events producer (testing) | |
+| runtime | [Relay Runtime Configuration#relayRuntimeConf] | Relay runtime configuration options | |
+| schemaRegistry | [Schema Registry Static Configuration#schemaRegistryStaticConf] | Configuration options for the schema registry | |
 | sourceName | Map from source id to Databus source name | Databus sources registered in the relay | |
 | startDbPuller | Boolean | Configuration option for starting db puller thread on startup | false |
-| dataSources | [DataSources|#dataSources] | Configuration for DataSources | |
+| dataSources | [DataSources#dataSources] | Configuration for DataSources | |
 
 #+BEGIN_EXAMPLE
 databus.relay.container.id = 9786
@@ -201,7 +201,7 @@ databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 *** MaxSequenceNumberHandler Static Configuration
 
 | Property name | Type | Description | Default value |
-| file | [MaxScnStorage|#scnNumberLocation] | Configuration for the location to store max scnHandler | |
+| file | [MaxScnStorage#scnNumberLocation] | Configuration for the location to store max scnHandler | |
 
 *Example*
 
@@ -243,8 +243,8 @@ databus.relay.dataSources.sequenceNumbersHandler.file.flushItvl=1
 | uri | String | Database JDBC connection URI | *required* |
 | slowSourceQueryThreshold | Integer | The max time in ms with no updates after which the database event puller switches to slow source mode. | 3000 |
 | restartScnOffset | Integer | The delta to rollback the last scn read on relay restart. This is meant to not start the relay with an empty buffer.  The value is ignored if it is <= 0. | 0 |
-| sources | an array of [Logical Source Static Configuration|#logicalSrcStaticConf] | Configuration of the logical Databus sources available in the physical database. | |
-| maxScnHandler | [MaxSCN Handler Static Configuration|#maxScnHandlerStaticConf] | Configuration for MaxSCN handler which persists the last scn processed and reads it on relay restart. | |
+| sources | an array of [Logical Source Static Configuration#logicalSrcStaticConf] | Configuration of the logical Databus sources available in the physical database. | |
+| maxScnHandler | [MaxSCN Handler Static Configuration#maxScnHandlerStaticConf] | Configuration for MaxSCN handler which persists the last scn processed and reads it on relay restart. | |
 | chunkingType \\ | Enum \{ NO_CHUNKING, TXN_CHUNKING \} \\ | Type of Chunking used by Relay. \\ | NO_CHUNKING \\ |
 | chunkedScnThreshold \\ | long \\ | Threshold for enabling chunking. Chunking (if configured) will be enabled If relay's current SCN is lower than DB's max SCN (as cached by the relay) by more than this threshold. \\ | 20000 \\ |
 | txnsPerChunk \\ | long \\ | Number of Txns to be fetched for each relay query during TXN based chunking \\ | 20000 \\ |
@@ -256,8 +256,8 @@ databus.relay.dataSources.sequenceNumbersHandler.file.flushItvl=1
 
 | Property name | Type | Description | Default value |
 | type | DISABLED, FILE, EXISTING | Type of of the MaxSCN handler | FILE |
-| file | [File-Based MaxSCN Handler Static Configuration|#fileMaxScnHandlerStaticConf] | The configuration for the file-system based MaxSCN handler; used only if {{getType()}} returns {{FILE}}. | |
-| existing | | Wired MaxSCN handler; used only if {{getType()}} returns {{EXISTING}}. This setting makes sense only of Spring-based configuration. | |
+| file | [File-Based MaxSCN Handler Static Configuration#fileMaxScnHandlerStaticConf] | The configuration for the file-system based MaxSCN handler; used only if getType() returns 'FILE'. | |
+| existing | | Wired MaxSCN handler; used only if getType() returns 'EXISTING'. This setting makes sense only of Spring-based configuration. | |
 
 #{anchor:fileMaxScnHandlerStaticConf}
 
@@ -440,7 +440,7 @@ Property prefix: "databus.bootstrap.server"
 | db.bootstrapDBPassword | String | The password for access to the Bootstrap DB | bootstrap |
 | db.bootstrapDBUsername | String | The user name for access to the Bootstrap DB | bootstrap |
 | db.bootstrapHttpPort | String | The HTTP port of the bootstrap server. *Deprecated:* Use {{container.httpPort}} instead | 6060 |
-| db.container | [Netty Serving Container Static Configuration|#serverContainerStaticConf] | The Netty serving container static configuration | |
+| db.container | [Netty Serving Container Static Configuration#serverContainerStaticConf] | The Netty serving container static configuration | |
 
 *Example*
 
@@ -636,7 +636,7 @@ Note: freeBufferThreshold + checkPointThresholdPct/100*bufferCapacityInBytes&nbs
 | inboundEventsStatsCollector | [Event traffic statistics collector static configuration#eventsStatsCollectorStaticConf] | Static configuration of the statistics collector for the inbound event traffic | |
 | jmx | [JMX static configuration#jmxStaticConf] | JMX static configuration | |
 | outboundEventsStatsCollector | [Event traffic statistics collector static configuration#eventsStatsCollectorStaticConf] | Static configuration of the statistics collector for the outbound event traffic | |
-| runtime | [Netty serving container runtime configuration|#serverContainerRuntimeConf] | Runtime configuration | |
+| runtime | [Netty serving container runtime configuration#serverContainerRuntimeConf] | Runtime configuration | |
 | statsCollector | [Network traffic statistics collector static configuration#nettyStatsCollectorStaticConf] | Static configuration for the netty container statistics collector | |
 | healthcheckPath | String | Path on which the healthcheck will respond (sans the initial /) | admin |
 | readTimeoutMs | Long | Timeout for reading parts of HTTP requests (in milliseconds) | 15000 |
@@ -749,7 +749,7 @@ databus.client.eventBuffer.maxSize=10000000
 *** Static Configuration
 
 | Property name | Type | Description | Default value |
-| runtime | [HTTP Calls Statistics Collector|#relayHttpStatsCollectorRuntimeConf] | Runtime configuration | |
+| runtime | [HTTP Calls Statistics Collector#relayHttpStatsCollectorRuntimeConf] | Runtime configuration | |
 
 #{anchor:relayHttpStatsCollectorRuntimeConf}
 
