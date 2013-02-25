@@ -12,14 +12,14 @@ The main components in the above architecture are as follows:
 ** Databus Relays
 1. Read changed rows from the Databus sources in the source database and serialize them as Databus data change events in an in-memory buffer
 1. Listen for requests from Databus Clients (including Bootstrap Producers) and transport new Databus data change events
-1. Please find more documentation here https://github.com/linkedin/databus/wiki/Databus-2.0-Relay
+1. Please find more documentation at [[Databus 2.0 Relay]] 
 
 ** Databus Clients
 1. Check for new data change events on relays and execute business-logic specific callbacks
 1. If they fall too far behind from the relays, run a catchup query to a bootstrap server
 1. New Databus Clients run a bootstrap query to a bootstrap server and then switch to a relay for recent data change events
 1. Single clients can process an entire Databus stream or they be part of a cluster where each consumer processes only a portion of the stream
-1. Please find more documentation here https://github.com/linkedin/databus/wiki/Databus-2.0-Client
+1. Please find more documentation at [[Databus 2.0 Client]]
 
 ** Databus Bootstrap Producers
 1. A special kind of Databus Clients
@@ -29,4 +29,4 @@ The main components in the above architecture are as follows:
 ** Databus Bootstrap Servers
 1. Listen for requests from Databus Clients and returns long look-back data change events for bootstrapping and catchup
 
-More detailed documentation can be found at https://github.com/linkedin/databus/wiki/_pages
+More detailed documentation can be found at [[https://github.com/linkedin/databus/wiki/_pages]]
