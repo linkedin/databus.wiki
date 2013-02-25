@@ -51,21 +51,22 @@ databus.relay.sourceName(1002)=com.linkedin.events.liar.jobrelay.LiarMemberRelay
 #+BEGIN_EXAMPLE
 {"databus":
     {"relay":
-        {"container": {"id": 9786, "port": 8080\}},
+        {"container": {"id": 9786, "port": 8080}},
         {"runtime":
             {"statsCollector": {"enabled": "false"}},
             {"container":
                 {"requestProcessingBudgetMs": 60000,
                  "defaultExecutor": {"maxThreadsNum": 200, "coreThreasdNum": 100},
-                 "statsCollector": {"enabled": "false"}
-            },
+                 "statsCollector": {"enabled": "false"}},
         {"sourceName": {"1001": "com.linkedin.events.liar.jobrelay.LiarJobRelay",
                         "1002": "com.linkedin.events.liar.jobrelay.LiarMemberRelay"}}
+    }
+}
 #+END_EXAMPLE
 
 ** Command-line
 
-Sample Java properties configuration (can be used with the "-p" command-line option): [[https://github.com/linkedin/databus/databus2-example/databus2-relay-example-pkg/conf/relay_person.properties][example properties file]]
+Sample Java properties configuration (can be used with the "-p" command-line option): [[https://github.com/linkedin/databus/blob/master/databus2-example/databus2-example-relay-pkg/conf/relay_person.properties][example properties file]]
 
 #CUSTOM_ID: <<relayConfiguration>>
 
@@ -110,8 +111,8 @@ databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 Property prefix: "databus.relay.runtime"
 
 | Property name | Type | Description | Default value |
-| httpStatsCollector | [Relay Statistics Collector Runtime Configuration|#relayHttpStatsCollectorRuntimeConf] | Runtime configuration options for the HTTP calls statistics collector | |
-| container | [Serving Container Runtime Configuration|#serverContainerRuntimeConf] | Runtime configuration for the Netty serving container | |
+| httpStatsCollector | Relay Statistics Collector Runtime Configuration|relayHttpStatsCollectorRuntimeConf | Runtime configuration options for the HTTP calls statistics collector | |
+| container | Serving Container Runtime Configuration|serverContainerRuntimeConf | Runtime configuration for the Netty serving container | |
 
 #+BEGIN_EXAMPLE
 databus.relay.runtime.statsCollector.enabled = false
@@ -154,9 +155,8 @@ databus.relay.runtime.container.statsCollector.enabled = false
 
 | Property name | Type | Description | Default value |
 | type | FILE_SYSTEM, REMOTE, EXISTING | The type of the schema registry service to use | FILE_SYSTEM |
-| fileSystem | [File System Schema Registry Static Configuration|#fsSchemaRegistryStaticConf] | Configuration for the file system registry service | |
-| existingService | com.linkedin.schemaregistry.SchemaRegistryService | Dependency injection to an already instantiated registry service \\
-NOTE: Only meaningful in Spring configurations | none |
+| fileSystem | File System Schema Registry Static Configuration|fsSchemaRegistryStaticConf] | Configuration for the file system registry service | |
+| existingService | com.linkedin.schemaregistry.SchemaRegistryService | Dependency injection to an already instantiated registry service (NOTE: Only meaningful in Spring configurations) | none | 
 
 *Example*
 
@@ -186,7 +186,7 @@ databus.relay.schemaRegistry.fileSystem.refreshPeriodMs = 60000
 *** Relay DataSources Static Configuration
 
 | Property name | Type | Description | Default value |
-| sequenceNumbersHandler | [SCN Handler Static Configuration|#sequenceNumberHandler] | Configuration for the SCN Handler | |
+| sequenceNumbersHandler | SCN Handler Static Configuration|sequenceNumberHandler | Configuration for the SCN Handler | |
 
 *Example*
 
@@ -218,7 +218,7 @@ databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 | Property name | Type | Description | Default value |
 | key | String | Name(prefix) of the file used for store the SCN | "MaxSCN" |
 | scnDir | String | Directory where the SCN will be stored | "databus2-maxscn" |
-| initVal | Long | Initial scn value(on start) \\ | 0 |
+| initVal | Long | Initial scn value(on start) | 0 |
 | flushItvl | Long | Number of SCN updates before the SCN is persisted to disk | 1 |
 
 *Example*
