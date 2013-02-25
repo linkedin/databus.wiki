@@ -117,6 +117,3 @@ end
 1. proliferation of connections - absence of grouping of partitions 
 1. client code aware of registration objects 
 1. external callback API for partitionAssignments set
-
-* Databus Client API (Updated)
-Please look at this [[][wiki]] for more details
