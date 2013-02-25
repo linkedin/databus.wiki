@@ -622,10 +622,7 @@ Note: freeBufferThreshold + checkPointThresholdPct/100*bufferCapacityInBytes&nbs
 | Property name | Type | Description | Default value |
 | enabled | Boolean | A flag that indicates if the consumer is enabled | true |
 | logLevel | FATAL, ERROR, WARN, INFO, DEBUG, TRACE, OFF | The logging level to be used by the consumer | INFO |
-| verbosity | EVENTS_ONLY, EVENT_WINDOWS, ALL | The verbosity of the consumer, that is, which events are to be logged.
-* {{EVENTS_ONLY}} \- only {{onEvent()}} and {{onBootstrapEvent()}} calls are logged
-* {{EVENT_WINDOWS}} \- all calls in {{EVENTS_ONLY}} plus {{start/endEventSequence()}} and {{start/endBootstrapSequence()}} are logged
-* {{ALL}} \- all calls are logged | {{EVENT_WINDOWS}} |
+| verbosity | EVENTS_ONLY, EVENT_WINDOWS, ALL | The verbosity of the consumer, that is, which events are to be logged. EVENTS_ONLY - only onEvent() and onBootstrapEvent() calls are logged, EVENT_WINDOWS - all calls in EVENTS_ONLY plus start/endEventSequence() and start/endBootstrapSequence() are logged. ALL - all calls are logged | EVENT_WINDOWS |
 | validityCheckEnabled | Boolean | A flag that indicates if the consumer should check the validity of the events it gets | true |
 
 
@@ -640,28 +637,28 @@ Note: freeBufferThreshold + checkPointThresholdPct/100*bufferCapacityInBytes&nbs
 | Property name | Type | Description | Default value |
 | httpPort | Integer | HTTP port to listen on | 8080 |
 | id | Integer | Container ID | Hash(hostname) + port |
-| inboundEventsStatsCollector | [Event traffic statistics collector static configuration|#eventsStatsCollectorStaticConf] | Static configuration of the statistics collector for the inbound event traffic | |
-| jmx | [JMX static configuration|#jmxStaticConf] | JMX static configuration | |
-| outboundEventsStatsCollector | [Event traffic statistics collector static configuration|#eventsStatsCollectorStaticConf] | Static configuration of the statistics collector for the outbound event traffic | |
+| inboundEventsStatsCollector | [Event traffic statistics collector static configuration#eventsStatsCollectorStaticConf] | Static configuration of the statistics collector for the inbound event traffic | |
+| jmx | [JMX static configuration#jmxStaticConf] | JMX static configuration | |
+| outboundEventsStatsCollector | [Event traffic statistics collector static configuration#eventsStatsCollectorStaticConf] | Static configuration of the statistics collector for the outbound event traffic | |
 | runtime | [Netty serving container runtime configuration|#serverContainerRuntimeConf] | Runtime configuration | |
-| statsCollector | [Network traffic statistics collector static configuration|#nettyStatsCollectorStaticConf] | Static configuration for the netty container statistics collector | |
+| statsCollector | [Network traffic statistics collector static configuration#nettyStatsCollectorStaticConf] | Static configuration for the netty container statistics collector | |
 | healthcheckPath | String | Path on which the healthcheck will respond (sans the initial /) | admin |
 | readTimeoutMs | Long | Timeout for reading parts of HTTP requests (in milliseconds) | 15000 |
 | writeTimeoutMs | Long | Timeout for confirmation from the peer when sending a response | 15000 |
-| tcp | [TCP Static Config|#tcpStaticConf] | Static configuration for the TCP command interface | |
+| tcp | [TCP Static Config#tcpStaticConf] | Static configuration for the TCP command interface | |
 
 #{anchor:serverContainerRuntimeConf}
 
 *** Runtime Configuration
 
 | Property name | Type | Description | Default value |
-| defaultExecutor | [Executor Runtime Configuration|#executorRuntimeConfig] | Runtime configuration for the request executor threads pool | |
-| ioExecutor | [Executor Runtime Configuration|#executorRuntimeConfig] | Runtime configuration for the io threads pool | |
-| statsCollector | [Netty Statistics Collector Runtime Configuration|#nettyStatsCollectorRuntimeConf] | Runtime configuration for the statistics collector | |
-| inboundEventsStatsCollector | [Events statistics collector runtime configuration|#eventsStatsCollectorRuntimeConf] | Runtime configuration for the inbound event traffic statistics collector | |
-| outboundEventsStatsCollector | [Events statistics collector runtime configuration|#eventsStatsCollectorRuntimeConf] | Runtime configuration for the outbound event traffic statistics collector | |
+| defaultExecutor | [Executor Runtime Configuration#executorRuntimeConfig] | Runtime configuration for the request executor threads pool | |
+| ioExecutor | [Executor Runtime Configuration#executorRuntimeConfig] | Runtime configuration for the io threads pool | |
+| statsCollector | [Netty Statistics Collector Runtime Configuration#nettyStatsCollectorRuntimeConf] | Runtime configuration for the statistics collector | |
+| inboundEventsStatsCollector | [Events statistics collector runtime configuration#eventsStatsCollectorRuntimeConf] | Runtime configuration for the inbound event traffic statistics collector | |
+| outboundEventsStatsCollector | [Events statistics collector runtime configuration#eventsStatsCollectorRuntimeConf] | Runtime configuration for the outbound event traffic statistics collector | |
 | requestProcessingBudgetMs | Integer | Maximum time in milliseconds to process a request before interrupting the request processing | 100 |
-| statsCollector | [Netty statistics collector runtime configuration|#nettyStatsCollectorRuntimeConf] | Runtime configuration for the netty statistics collector | |
+| statsCollector | [Netty statistics collector runtime configuration#nettyStatsCollectorRuntimeConf] | Runtime configuration for the netty statistics collector | |
 
 
 Example
@@ -689,7 +686,7 @@ databus.client.container.statsCollector.enabled = false
 **** Static Configuration
 
 | Property name | Type | Description | Default value |
-| runtime | [Netty Statistics Collector Runtime Configuration|#nettyStatsCollectorRuntimeConf] | Runtime configuration for container statistics collection | |
+| runtime | [Netty Statistics Collector Runtime Configuration#nettyStatsCollectorRuntimeConf] | Runtime configuration for container statistics collection | |
 
 
 #{anchor:nettyStatsCollectorRuntimeConf}
@@ -723,8 +720,7 @@ databus.client.container.statsCollector.enabled = false
 | queuePolicy | BLOCK_ON_WRITE, OVERWRITE_ON_WRITE | The queueing policy for the event buffer. A flag if the event buffer should overwrite the oldest events if there is no space (OVERWRITE_ON_WRITE) for new events or whether it should block (BLOCK_ON_WRITE). | OVERWRITE_ON_WRITE |
 | readBufferSize | Integer | The amount of memory to be used for the event buffer for read buffering | 0.1 * {{defaultMemUsage}} \* (available memory) |
 | scnIndexSize | Integer | The amount of memory to be used for the event buffer for the SCN index | 0.1 * {{defaultMemUsage}} \* (available memory) |
-| existingBuffer | com.linkedin.databus.core.DbusEventBuffer | Dependency injection to an existing event buffer \\
-NOTE: Only meaningful in Spring configurations | none |
+| existingBuffer | com.linkedin.databus.core.DbusEventBuffer | Dependency injection to an existing event buffer. NOTE: Only meaningful in Spring configurations | none |
 
 #+BEGIN_EXAMPLE
 databus.relay.eventBuffer.maxSize=2048000000
@@ -739,7 +735,7 @@ databus.client.eventBuffer.maxSize=10000000
 *** Static configuration
 
 | Property name | Type | Description | Default value |
-| runtime | [Events Statistics Collector Runtime Configuration|#eventsStatsCollectorRuntimeConf] | Runtime configuration for container statistics collection | |
+| runtime | [Events Statistics Collector Runtime Configuration#eventsStatsCollectorRuntimeConf] | Runtime configuration for container statistics collection | |
 
 
 #{anchor:eventsStatsCollectorRuntimeConf}
@@ -793,7 +789,7 @@ databus.client.eventBuffer.maxSize=10000000
 | Property name | Type | Description | Default value |
 | host | String | Host name or IP address of the server | localhost |
 | id | Integer | Container ID of the server | \-1 |
-| name | String | A name that identifies the server | {{host}}\[{{id}}\] |
+| name | String | A name that identifies the server | {{host_id}}] |
 | port | Integer | The HTTP port on which the server listens | 8080 |
 | sources | String | Comma-separated list of sources supported by the server | *empty* |
 
