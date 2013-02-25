@@ -564,9 +564,9 @@ Top level property name: databus.client.cluster
 
 **** Static Configuration
 
-| Property name \\ | Type \\ | Description \\ | Default value \\ |
-| maxNumWritesSkipped \\ | int \\ | Specifies the number of checkpoint persistence skipped before committing to shared storage \\ | 0 \\ |
-| sharedDirectory (not available) \\ | string \\ | Specifies the directory within zookeeper where shared data is written \\ | shareddata \\ |
+| Property name | Type | Description | Default value |
+| maxNumWritesSkipped | int | Specifies the number of checkpoint persistence skipped before committing to shared storage | 0 |
+| sharedDirectory (not available) | string | Specifies the directory within zookeeper where shared data is written | shareddata |
 
 #{anchor:sourcesConnStaticConf}
 
@@ -579,10 +579,9 @@ Top level property name: databus.client.cluster
 | eventBuffer | [Event Buffer Static Configuration#eventBufferStaticConf] | The relay event buffer static configuration. Currently, this is also used for the bootstrapping event buffer. | |
 | pullerRetries | [Retries Static Configuration#retriesStaticConf] | Pull requests and error retries configuration when talking to the relays or bootstrap servers. NOTE: {{initSleep}} is used to determine the sleep between subsequent pull requests from the relay | initSleep=100 |
 | bsPullerRetriesBeforeCkptCleanup | [Retries Static Configuration#Databusv2.0ConfigurationProperties-retriesStaticConf] | Retry configuration for bootstrap Puller to try connecting to the same server and preserving the checkpoint. If the retry expires, then bootstrapPuller will try connecting to other servers and reset bootstrap info in the checkpoint | numRetries=3  |
-| bsPullerRetriesBeforeCkptCleanup | [Retries Static Configuration#retriesStaticConf] | Bootstrap Puller retry on the same server before switching to a new server and restarting bootstrap | initSleep=1sec,
-numRetries=25, sleepIncFactor=1, SleepIncDelta=1000 (1 sec) |
+| bsPullerRetriesBeforeCkptCleanup | [Retries Static Configuration#retriesStaticConf] | Bootstrap Puller retry on the same server before switching to a new server and restarting bootstrap | initSleep=1sec,numRetries=25,sleepIncFactor=1,SleepIncDelta=1000 (1 sec) |
 | dispatcherRetries | [Retries Static Configuration#retriesStaticConf] | Error retries configuration calling the consumer code | |
-| freeBufferThreshold | Integer | The minimum amount of free space in client buffer (specified in bytes) required for the Relay and/or Bootstrap Puller threads to initiate requests to the relay /bootstrap servers. \\
+| freeBufferThreshold | Integer | The minimum amount of free space in client buffer (specified in bytes) required for the Relay and/or Bootstrap Puller threads to initiate requests to the relay /bootstrap servers.
 Note: freeBufferThreshold + checkPointThresholdPct/100*bufferCapacityInBytes&nbsp; < bufferCapacityInBytes  | 10000 |
 | enablePullerMessageQueueLogging | Boolean | Enable Logging of State transitions for the relay and bootstrap puller threads. This is useful to validate State transitions issues in the relay and bootstrap puller threads. (Note: This could be excessive logging ) | false |
 
