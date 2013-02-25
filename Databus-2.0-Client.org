@@ -1,7 +1,6 @@
 * Databus 2.0 Client
 
-For now this is just a high-level table of contents for client-related pages.
-
+This is just a high-level table of contents for client-related pages.
 - [[Databus 2.0 Client Design]]
  - [[Databus 2.0 Protocol]]
  - [[Databus 2.0 Client State Machine]]
