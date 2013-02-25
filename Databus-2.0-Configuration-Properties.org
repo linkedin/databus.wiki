@@ -111,8 +111,8 @@ databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 Property prefix: "databus.relay.runtime"
 
 | Property name | Type | Description | Default value |
-| httpStatsCollector | Relay Statistics Collector Runtime Configuration|relayHttpStatsCollectorRuntimeConf | Runtime configuration options for the HTTP calls statistics collector | |
-| container | Serving Container Runtime Configuration|serverContainerRuntimeConf | Runtime configuration for the Netty serving container | |
+| httpStatsCollector | Relay Statistics Collector Runtime Configuration#relayHttpStatsCollectorRuntimeConf | Runtime configuration options for the HTTP calls statistics collector | |
+| container | Serving Container Runtime Configuration#serverContainerRuntimeConf | Runtime configuration for the Netty serving container | |
 
 #+BEGIN_EXAMPLE
 databus.relay.runtime.statsCollector.enabled = false
@@ -172,7 +172,7 @@ databus.relay.schemaRegistry.type = FILE_SYSTEM
 | schemaDir | String | The path to the schema registry directory; if relative, the default start directory is used | ./schemas_registry |
 | refreshPeriodMs | Long | The time in milliseconds between checks for changes in the schema registry directory | 3600000 |
 
-*Example*
+Example 
 
 #+BEGIN_EXAMPLE
 databus.relay.schemaRegistry.fileSystem.schemaDir = /var/share/databus/schemas_registry
@@ -188,7 +188,7 @@ databus.relay.schemaRegistry.fileSystem.refreshPeriodMs = 60000
 | Property name | Type | Description | Default value |
 | sequenceNumbersHandler | SCN Handler Static Configuration|sequenceNumberHandler | Configuration for the SCN Handler | |
 
-*Example*
+Example
 
 #+BEGIN_EXAMPLE
 databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
@@ -203,7 +203,7 @@ databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
 | Property name | Type | Description | Default value |
 | file | [MaxScnStorage#scnNumberLocation] | Configuration for the location to store max scnHandler | |
 
-*Example*
+Example
 
 #+BEGIN_EXAMPLE
 databus.relay.dataSources.sequenceNumbersHandler.file.scnDir=<dir>
@@ -245,10 +245,10 @@ databus.relay.dataSources.sequenceNumbersHandler.file.flushItvl=1
 | restartScnOffset | Integer | The delta to rollback the last scn read on relay restart. This is meant to not start the relay with an empty buffer.  The value is ignored if it is <= 0. | 0 |
 | sources | an array of [Logical Source Static Configuration#logicalSrcStaticConf] | Configuration of the logical Databus sources available in the physical database. | |
 | maxScnHandler | [MaxSCN Handler Static Configuration#maxScnHandlerStaticConf] | Configuration for MaxSCN handler which persists the last scn processed and reads it on relay restart. | |
-| chunkingType \\ | Enum \{ NO_CHUNKING, TXN_CHUNKING \} \\ | Type of Chunking used by Relay. \\ | NO_CHUNKING \\ |
-| chunkedScnThreshold \\ | long \\ | Threshold for enabling chunking. Chunking (if configured) will be enabled If relay's current SCN is lower than DB's max SCN (as cached by the relay) by more than this threshold. \\ | 20000 \\ |
-| txnsPerChunk \\ | long \\ | Number of Txns to be fetched for each relay query during TXN based chunking \\ | 20000 \\ |
-| maxScnDelayMs \\ | long \\ | Delay between successive maxScn queries by the relay \\ | 300000 |
+| chunkingType | Enum { NO_CHUNKING, TXN_CHUNKING }  | Type of Chunking used by Relay. | NO_CHUNKING |
+| chunkedScnThreshold | long | Threshold for enabling chunking. Chunking (if configured) will be enabled If relay's current SCN is lower than DB's max SCN (as cached by the relay) by more than this threshold. | 20000|
+| txnsPerChunk | long | Number of Txns to be fetched for each relay query during TXN based chunking | 20000|
+| maxScnDelayMs | long | Delay between successive maxScn queries by the relay | 300000 |
 
 #CUSTOM_ID: <<maxScnHandlerStaticConf>>
 
@@ -382,7 +382,7 @@ Property prefix: "databus.seed"
 | bootstrap.bootstrapDBHostname | String | The hostname of the Bootstrap DB server | localhost |
 | bootstrap.bootstrapDBPassword | String | The password for access to the Bootstrap DB | bootstrap |
 | bootstrap.bootstrapDBUsername | String | The user name for access to the Bootstrap DB | bootstrap |
-| bootstrap.bootstrapLogSize | Integer | The maximum number of rows in a bootstrap DB log_\* table. | 10000 |
+| bootstrap.bootstrapLogSize | Integer | The maximum number of rows in a bootstrap DB log_* table. | 10000 |
 | schemaRegistry.type | String/enum | Schema Source Type | FILE_SYSTEM |
 | schemaRegistry.fileSystem.schemaDir | String | Schema Location | ./schemas_registry |
 | controller.commitInterval | Integer | Checkpoint Interval for MySQL Write | 10000 |
@@ -412,7 +412,7 @@ Property prefix: "databus.bootstrap.producer"
 | bootstrapDBUsername | String | The user name for access to the Bootstrap DB | bootstrap |
 | bootstrapLogSize | Integer | The maximum number of rows in a bootstrap DB log_* table. | 10000 |
 | client | [Client static configuration#clientStaticConf] | The Databus client static configuration for the bootstrap producer | |
-| retryTimer \\ | [BootstrapDB Retry Configuration https://github.com/linkedin/databus/wiki/Databus-2.0-Configuration-Properties#Databusv2.0ConfigurationProperties-RetriesConfiguration] | The retry configuration for MySQL DB errors seen by Producer/Applier | |
+| retryTimer | [BootstrapDB Retry Configuration https://github.com/linkedin/databus/wiki/Databus-2.0-Configuration-Properties#Databusv2.0ConfigurationProperties-RetriesConfiguration] | The retry configuration for MySQL DB errors seen by Producer/Applier | |
 
 *Example*
 
@@ -432,9 +432,9 @@ databus.bootstrap.producer.client.container.httpPort=4567
 Property prefix: "databus.bootstrap.server"
 
 | Property name | Type | Description | Default value |
-| defaultRowsThresholdForSnapshotBypass | LONG \\ | Default NumRows threshold for bypassing snapshot phase \\ | 0 \\ |
-| rowsThresholdForSnapshotBypass(SOURCE) | LONG \\ | Source specific NumRowsThreshold override for bypassing snapshot phase \\ | 0 \\ |
-| disableSnapshotBypass(SOURCE) | BOOLEAN \\ | Source specific Flag to disable bypassing \\ | |
+| defaultRowsThresholdForSnapshotBypass | LONG | Default NumRows threshold for bypassing snapshot phase | 0 |
+| rowsThresholdForSnapshotBypass(SOURCE) | LONG | Source specific NumRowsThreshold override for bypassing snapshot phase | 0 |
+| disableSnapshotBypass(SOURCE) | BOOLEAN | Source specific Flag to disable bypassing | |
 | db.bootstrapBatchSize | Integer | The maximum number of rows per bootstrap snapshot or catchup call | 1000 |
 | db.bootstrapDBHostname | String | The hostname of the Bootstrap DB server | localhost |
 | db.bootstrapDBPassword | String | The password for access to the Bootstrap DB | bootstrap |
@@ -468,7 +468,7 @@ Property prefix for standalone use: "databus.client"
 | httpStatsCollector | [HTTP Calls Statistics Collector Configuration#relayHttpStatsCollectorStaticConf] | The static configuration for statistics collector for all HTTP calls to the relays | |
 | loggingListener | [Logging Consumer Static Configuration#loggingConsumerStaticConf] | Static configuration for the logging consumer | |
 | runtime | [Client Library Runtime Configuration#clientRuntimeConf] | The client runtime configuration | |
-| clientCluster \\ | [Databus ClientCluster static configuration#clientClusterStaticConf] \\ | Client Cluster configuration for load-balanced client clusters. More than one cluster can be configured. Each cluster is identified using an id as key. \\ | |
+| clientCluster | [Databus ClientCluster static configuration#clientClusterStaticConf] | Client Cluster configuration for load-balanced client clusters. More than one cluster can be configured. Each cluster is identified using an id as key | |
 
 #{anchor:clientRuntimeConf}
 
@@ -497,11 +497,11 @@ Property prefix for standalone use: "databus.client.runtime"
 There will be per source configurations for Server Side Filtering. The following are the parameters:
 
 | Property name | Type | Description | Validation | Default value | Example |
-| serversidefilter.filter(source).type | String (RANGE, MOD, NONE) | The filter type for this source | Must be one of the enum values mentioned \\ | NONE | RANGE |
-| serversidefilter.filter(source).range.size | Long | The Size of each range. Applicable only for Range Partitioning | Must be positive \\ | 0 | 5000000 |
-| serversidefilter.filter(source).range.partitions | String | The list of partitionIds to filte.Applicable only for Range Partitioning | Within a range "a-b" , a must be less than or equal to 0. Also, Both a and b must not be negative. The ranges used here follow the pattern \[a-b) | NONE | \[1,3-6\] (With the size set to 5M, the ranges 5M to(10M - 1) and 15M to (30M - 1) will be filtered) |
+| serversidefilter.filter(source).type | String (RANGE, MOD, NONE) | The filter type for this source | Must be one of the enum values mentioned | NONE | RANGE |
+| serversidefilter.filter(source).range.size | Long | The Size of each range. Applicable only for Range Partitioning | Must be positive | 0 | 5000000 |
+| serversidefilter.filter(source).range.partitions | String | The list of partitionIds to filte.Applicable only for Range Partitioning | Within a range "a-b" , a must be less than or equal to 0. Also, Both a and b must not be negative. The ranges used here follow the pattern [a-b) | NONE | [1,3-6] (With the size set to 5M, the ranges 5M to(10M - 1) and 15M to (30M - 1) will be filtered) |
 | serversidefilter.filter(source).mod.numBuckets | Long | The number of buckets. Applicable only for MOD partitioning | Must be positive | NONE | 2 |
-| serversidefilter.filter(source).mod.buckets | String | The list of bucketIds to filter. Applicable only for MOD partitioning | For bucket range "a-b", both a and b must be less than numBuckets, "a" must be less than or equal to "b". Also, Both a and b must not be negative.The ranges used here follow the pattern \[a-b) | NONE | \[0\] (With numBuckets set to 2, all the even number keys will be filtered) |
+| serversidefilter.filter(source).mod.buckets | String | The list of bucketIds to filter. Applicable only for MOD partitioning | For bucket range "a-b", both a and b must be less than numBuckets, "a" must be less than or equal to "b". Also, Both a and b must not be negative.The ranges used here follow the pattern [a-b) | NONE | [0] (With numBuckets set to 2, all the even number keys will be filtered) |
 
 #{anchor:clusterStaticConf}
 
@@ -530,11 +530,7 @@ Top level property name: databus.client.cluster
 | fileSystem | [File-system Checkpoint Persistence Provider Static Configuration#fsCpPersistenceStaticConf] | The static configuration for the file system checkpoint persistence provider. 'type' needs to be 'FILE_SYSTEM' for this property to have an effect. | |
 | shared | [Shared-state Checkpoint Persistence Provider Static Configuration#shCpPersitenceStaticConf] | The static configuration for the shared state checkpoint persistence provider. 'type' needs to be 'SHARED' for this property to have an effect. [Shared State Cluster#clusterStaticConf] must be appropriately configured. Note that if mode=SHARED and databus.client.cluster.enabled=false or if databus.client.cluster.clusterServerList is empty, a config exception is thrown. | |
 | runtime | [Checkpoint Persistent Provider Runtime Configuration#cpPersistenceRuntimeConf] | The runtime configuration for the checkpoint persistence provider | |
-| type | FILE_SYSTEM, SHARED, EXISTING, NONE | The type of the checkpoint persistence provider.
-* FILE_SYSTEM specifies to store the checkpoints in a directory on a local file system
-* SHARED specifies to store the checkpoints in shared state; in the current implementation Zookeeper provides the shared-state storage
-* EXISTING specifies to use a Spring-wired checkpoint persistence provider
-* NONE specifies not to persist checkpoints (*Use at your own risk*) | FILE_SYSTEM |
+| type | FILE_SYSTEM, SHARED, EXISTING, NONE | The type of the checkpoint persistence provider. FILE_SYSTEM specifies to store the checkpoints in a directory on a local file system. SHARED specifies to store the checkpoints in shared state; in the current implementation Zookeeper provides the shared-state storage. EXISTING specifies to use a Spring-wired checkpoint persistence provider. NONE specifies not to persist checkpoints | FILE_SYSTEM |
 | clearBeforeUse | Boolean | A flag that indicates whether to clear any existing persisted checkpoints on first use | false |
 
 #{anchor:cpPersistenceRuntimeConf}
