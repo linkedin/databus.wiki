@@ -25,8 +25,10 @@ The main components in the above architecture are as follows:
 1. A special kind of Databus Clients
 1. Check for new data change events on relays
 1. Store those events in an MySQL database for client bootstrapping and catchup
+1. More documentation with example coming soon.
 
 ** Databus Bootstrap Servers
 1. Listen for requests from Databus Clients and returns long look-back data change events for bootstrapping and catchup
+1. More documentation with example coming soon.
 
 More detailed documentation can be found at [[https://github.com/linkedin/databus/wiki/_pages]]
