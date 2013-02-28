@@ -22,14 +22,14 @@ The main components in the above architecture are as follows:
 1. Please find more documentation at [[Databus 2.0 Client]]
 
 ** Databus Bootstrap Producers
-1. A special kind of Databus Client
+1. Just a special kind of Databus Client
 1. Check for new data change events on relays
 1. Store those events in a MySQL database
-1. This database is used for client bootstrapping and catchup
-1. More documentation with example coming soon.
+1. The MySQL database is used for bootstrap and catchup for clients
+1. More documentation with examples coming soon.
 
 ** Databus Bootstrap Servers
 1. Listen for requests from Databus Clients and returns long look-back data change events for bootstrapping and catchup
-1. More documentation with example coming soon.
+1. More documentation with examples coming soon.
 
 More detailed documentation can be found at [[https://github.com/linkedin/databus/wiki/_pages]]
