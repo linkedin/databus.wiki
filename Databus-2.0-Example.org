@@ -1,9 +1,15 @@
 ** Build System
-Databus currently uses gradle version 1.0, available at [[http://www.gradle.org/][gradle.org]]. The following commands will come in handy:
+Databus currently uses gradle version 1.0, available at [[http://www.gradle.org/][gradle.org]]. The following commands will come in handy (but see README.md for more detail):
 
-=$ gradle assemble= :  Builds the jars and command-line packages that help start a relay and a client. It also builds an example set which can be used as reference while writing your own client.
+=$ gradle -Dopen_source=true assemble= :  Builds the jars and command-line packages that help start a relay and a client. It also builds an example set which can be used as reference while writing your own client.
 
-=$ gradle test= :  Runs the unit tests that accompany the source code.
+=$ gradle -Dopen_source=true test= :  Runs the unit tests that accompany the source code.
+
+You can also combine targets in a single command, such as:
+
+=$ gradle -Dopen_source=true clean assemble test= :  Cleans (removes) any previous build artifacts, builds them again, and then runs the unit tests.
+
+(The =-Dopen_source=true= part is clunky; please bear with us until we come up with a cleaner way to handle it.)
 
 
 ** Example Relay
