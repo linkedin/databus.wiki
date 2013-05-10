@@ -1,0 +1,26 @@
+Consider the following deployment architecture using static relay chaining:
+
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/static_relay_chaining.png]]
+
+To achieve that one has to point the =uri= field in the physical sources configuration of the Tier 1 relays (e.g., =databus2-example/databus2-example-relay-pkg/conf/sources-person.json=) to point to the database as follows:
+
+#+BEGIN_EXAMPLE
+{
+...
+   "uri": "jdbc:oracle:thin:person/person@devdb:1521:db",
+...
+}
+#+END_EXAMPLE
+
+The =uri= field of the Tier 2 relays should point to the Tier 1 load balancer:
+
+
+#+BEGIN_EXAMPLE
+{
+...
+   "uri": "cl1-t1-lb:12345",
+...
+}
+#+END_EXAMPLE
+
+Clients connect to =cl1-lb:12345=
