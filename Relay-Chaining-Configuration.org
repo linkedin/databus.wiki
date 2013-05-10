@@ -12,7 +12,7 @@ To achieve that one has to point the =uri= field in the physical sources configu
 }
 #+END_EXAMPLE
 
-The =uri= field of the Tier 2 relays should point to the Tier 1 load balancer:
+The =uri= field in the physical sources configuration of the Tier 2 relays should point to the Tier 1 load balancer:
 
 
 #+BEGIN_EXAMPLE
@@ -23,4 +23,4 @@ The =uri= field of the Tier 2 relays should point to the Tier 1 load balancer:
 }
 #+END_EXAMPLE
 
-Clients connect to =cl1-lb:12345=
+Clients connect to the relay cluster load balancer =cl1-lb:12345=
