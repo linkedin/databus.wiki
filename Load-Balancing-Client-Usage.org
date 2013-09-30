@@ -16,6 +16,7 @@ It emerged that Databus client application instances desired to partition the Da
 + Partitions dynamically assigned and redistributed uniformly to instances within a cluster 
 N  and clusterName specified by client applications .
 + Checkpoints written centrally (to zookeeper via Helix) to enable partitions to move across instances seamlessly.
++ Databus uses [[http://helix.incubator.apache.org/][Helix]] for cluster management
 
 * Databus Load Balancing Client: Explanation
 
@@ -179,3 +180,19 @@ public class Databus2ClientReg
    }
 }
 #+END_EXAMPLE
+
+*** Step 4: Define Configuration Properties
+
+Cluster-specific configuration:
+
+#+BEGIN_EXAMPLE
+databus2.client.clientCluster(1).clusterName=<Client Cluster Name>
+databus2.client.clientCluster(1).zkAddr=<Colon-separated ZKHOST:PORT>
+databus2.client.clientCluster(1).numPartitions=<Number of Partitions>
+# Number Of Clients to be alive before partition assignment happens: default: 1
+databus2.client.clientCluster(1).quorum=<Quorum Size>
+databus2.client.clientCluster(1).zkSessionTimeoutMs=<ZK Session Timeout>
+databus2.client.clientCluster(1).zkConnectionTimeoutMs=<ZK Connection Timeout>
+databus2.client.clientCluster(1).checkpointIntervalMs=<Min time period  in ms between persisting chpts- min value 5 min>
+#+END_EXAMPLE
+
