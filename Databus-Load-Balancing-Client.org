@@ -6,11 +6,15 @@ It emerged that Databus client application instances desired to partition the Da
 
 ** Static Client Load Balancing
 
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/static-clb.png]]
+
 + Client applications consume partitions of databus stream numbered 0,..N-1 . 
 + Filtering at server-side using mod function on primary key (specified in Event Schema) . N is specified by client application.
 + The partitions 0 to N-1 are specified statically in configuration - not ideal for environments where client app instances are partition agnostic (no partition specific local state) during processing and app instances are added/removed often.
 
 ** Dynamic Client Load Balancing
+
+[[https://raw.github.com/linkedin/databus/master/doc/user_docs/dynamic-clb.png]]
 
 + Client application instances join a cluster 
 + Partitions dynamically assigned and redistributed uniformly to instances within a cluster 
@@ -195,4 +199,3 @@ databus2.client.clientCluster(1).zkSessionTimeoutMs=<ZK Session Timeout>
 databus2.client.clientCluster(1).zkConnectionTimeoutMs=<ZK Connection Timeout>
 databus2.client.clientCluster(1).checkpointIntervalMs=<Min time period  in ms between persisting chpts- min value 5 min>
 #+END_EXAMPLE
-
