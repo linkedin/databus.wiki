@@ -23,11 +23,11 @@ N  and clusterName specified by client applications .
 
 *** Step 1: Implement Consumer Callback
 
-==
-
-`public class MyConsumer extends AbstractDatabusCombinedConsumer
+#+BEGIN_EXAMPLE
+public class MyConsumer extends AbstractDatabusCombinedConsumer
 {
  
    ...........
    ...........
-}`
+}
+#+END_EXAMPLE
