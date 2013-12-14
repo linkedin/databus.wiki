@@ -10,7 +10,7 @@ gradle -Dopen_source=true assemble
 
 ## How to run the example for starting Databus for MySQL ?
 
-* Database Setup
+### Database Setup
 1. Set up mysql running on port 33066 with user or_test and password or_test
 2. mysql -uroot -e "CREATE DATABASE IF NOT EXISTS or_test"
 3. mysql -uroot -e "CREATE USER 'or_test'@'localhost' IDENTIFIED BY 'or_test';"
@@ -20,7 +20,8 @@ gradle -Dopen_source=true assemble
 7. mysql -uor_test -por_test -Dor_test < create_person.sql
 8. mysql -uor_test -por_test -Dor_test < insert_person_test_data_1.sql
 
-The sample schema for person table looks like this :
+### Sample schema (person) description
+cat create_person.sql
 CREATE TABLE IF NOT EXISTS person
 (
   id bigint primary key PRIMARY KEY AUTO_INCREMENT,
@@ -29,29 +30,24 @@ CREATE TABLE IF NOT EXISTS person
   birth_date date,
   deleted varchar(5) default 'false' not null
 )
-
-Contents of insert_person_test_data_1.sql:
+cat insert_person_test_data_1.sql
 INSERT INTO person(first_name, last_name, birth_date)
        VALUES('john', 'doe', '1980-01-01');
 
-* Build the example package using the commands
+### Build the example package using the commands
 1. gradle -Dopen_source=true assemble
 2. cd build/databus2-example-relay-pkg/distributions
 3. tar -zxvf databus2-example-relay-pkg.tar.gz
 4. ./bin/start-example-relay.sh or_person -Y ./conf/sources-or-person.json
+5. Test if the relay has successfully been started. A quick way is to issue a curl command to the relay's http port. i.e., with a command like curl http://localhost:11115/sources
 
-* Test if the relay has successfully been started. A quick way is to issue a curl command to the relay's http port
-curl http://localhost:11115/sources
+### Features 
+1. Real-time change-capture from MySQL
+2. Binlog file rotation on MySQL
+3. Tested for single / multiple tables (also referred to as sources)
 
-# Features 
-Real-time change-capture from MySQL
-Binlog file rotation on MySQL
-Tested for single source (table), but code-complete for multiple sources (but not tested)
-Events available via Databus dTail command-line client
-Monitoring
-
-#Future Work
+### Future Work
 Test Composite keys
-MySQL Schema Gen Completion
+MySQL Schema Generation automation Completion
 Support for global TXID
 Support for MySQL 5.6
