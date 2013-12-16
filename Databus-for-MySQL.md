@@ -1,8 +1,11 @@
 ## Introduction
-OpenReplicator is an open-source library from google that provides a high performance MySQL binlog replicator API and parser written in Java. It provides the ability to parse, filter and broadcast the binlog events in a real time manner from databases like MySQL. A frequently question asked on the databus open source mailing list is about the possibility of running databus for MySQL. Such a feature is useful for audience who want to 
+ A frequently question asked on the databus open source mailing list is about the possibility of running databus for MySQL. Such a feature is useful for audience who want to 
+* Use MySQL for Desktop development, but use Oracle for production
+* Use MySQL as a primary database, and want change capture via Databus for use-cases like cache-invalidation or index updates.
 
-* Use MySQL for Desktop development
-* Use MySQL as a primary database, but want change capture via Databus.
+ In what follows, we describe the details of building a 
+
+OpenReplicator is an open-source library from google that provides a high performance MySQL binlog replicator API and parser written in Java. It provides the ability to parse, filter and broadcast the binlog events in a real time manner from databases like MySQL.
 
 ## How to build ?
 The code will shortly be available on github. It may be built with the following commands
