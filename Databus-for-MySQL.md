@@ -25,13 +25,16 @@ The code will shortly be available on github. It may be built with the following
 
 ## Architecture
 
+
+
 ## Features
 * Real-time change-capture from MySQL
 * Binlog file rotation on MySQL
-* Tested for single / multiple tables (also referred to as sources)
+* Tested for single / multiple tables
+* Tested for MySQL-5.5.8
 
 ## Future Work
-* Test Composite keys
-* MySQL Schema Generation automation Completion
-* Support for global TXID
-* Support for MySQL 5.6
+* Automatic AVRO schema file generation for a given MySQL table
+* Support for replication in a clustered MySQL environment with mastership transfers
+* Support for global TXID in MySQL-5.6
+* Composite keys
