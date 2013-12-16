@@ -1,7 +1,7 @@
 ## Introduction
  A frequently question asked on the databus open source mailing list is about the possibility of running databus for MySQL. Such a feature is useful for audience who want to 
 * Use MySQL for Desktop development, but use Oracle for production
-* Use MySQL as a primary database, and want change capture via Databus for use-cases like cache-invalidation or index updates.
+* Use MySQL as a primary database
 
  In what follows, we describe the details of building a MySQL adapter for Databus. It uses an open-source library called "OpenReplicator" which is available [here](https://code.google.com/p/open-replicator/). It provides a high performance MySQL binlog replicator API and parser written in Java which provides the ability to parse, filter and broadcast the binlog events in a real time manner.
 
