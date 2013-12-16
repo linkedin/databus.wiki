@@ -1,5 +1,5 @@
 ## Introduction
- A frequently question asked on the databus open source mailing list is about the possibility of running databus for MySQL. Such a feature is useful for audience who want to 
+ A frequently question asked on the databus open source mailing list is about the possibility of running databus for MySQL. Such a feature is useful for audience who want to
 * Use MySQL for Desktop development, but use Oracle for production
 * Use MySQL as a primary database
 
@@ -24,9 +24,25 @@ The code will shortly be available on github. It may be built with the following
 `.
 
 ## Architecture
+ The current version is a prototype implementation of MySQL adapter for Databus. It has been designed for a single-node MySQL setup, and has been integration tested where there was a single database with multiple tables within it. This adapter has not been deployed in our production clusters yet. Further, in what follows, we describe limitations in the current design and would like to note that the design / implementation may change significantly ( hence backward-compatibility will be affected )
 
+  SCN (System Change Number) is used as a timeline for ordering events from various transactions occuring at the database. Please refer to Section 3.2 in the the SOCC paper available [here](http://www.socc2012.org/s18-das.pdf?attredirects=0). SCN is represented as a long (64 bits) in the current implementation. Of this, the higher order 32 bits are used to represent the binlog file number and the lower order 32 bits are used to represent the binlogoffset. Therefore binlogoffset 4, in binary log file mysql-bin.000001 is represented by (1 << 32) | 4 = 4294967296 + 4 = 4294967300
 
+### Advantages of this approach:
+* Simple to understand and easy to implement
+* Works with Vanilla MySQL-5.5.8
+* Works well for single database setups ( i.e., non-clustered environments )
 
+### Drawbacks of this approach:
+* Not resilient to DBA commands like 'reset master'. A workaround is to just use 'purge logs'
+  Explanation : The command 'reset master' resets the binlog file/sequence number generation to initial values of mysql-bin.000001 and binlogoffset=4. This puts the databus services in an inconsistent state where they are unable to differentiate the new incoming events from events they have seen in the past. 
+
+* Does not work in clustered-setups with databus replication enabled on SLAVES
+  Explanation: mysql replication does not guarantee that binlog file numbers and sequences match on the slave nodes with corresponding masters in a setup where mysql replication is enabled. In such cases, if databus is connected to a slave instance, the binlog co-ordinates are usually different for the same transactions on the master. A databus client switching between a master and slave relay will get inconsistent data.
+
+* Does not work in clustered-setups with mastership transfers
+  Explanation : A mastership transfer for a database from node n1 to node n2, breaks consistency on the databus client side. This is because, the client may have consumed from node n1 till scn1. It would look for transactions greater than scn1 on new node n2. Due to the nature of mysql replication, the newly committed transaction for the database can actually be smaller numerically than scn1. This will cause the new transaction to be missed thereby affecting consistency. 
+ 
 ## Features
 * Real-time change-capture from MySQL
 * Binlog file rotation on MySQL
@@ -36,5 +52,6 @@ The code will shortly be available on github. It may be built with the following
 ## Future Work
 * Automatic AVRO schema file generation for a given MySQL table
 * Support for replication in a clustered MySQL environment with mastership transfers
+* Multi-tenancy optimizations (w.r.t number of fetches of binlog files from master and server-side filtering)
 * Support for global TXID in MySQL-5.6
 * Composite keys
