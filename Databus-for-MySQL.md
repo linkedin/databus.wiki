@@ -3,9 +3,7 @@
 * Use MySQL for Desktop development, but use Oracle for production
 * Use MySQL as a primary database, and want change capture via Databus for use-cases like cache-invalidation or index updates.
 
- In what follows, we describe the details of building a 
-
-OpenReplicator is an open-source library from google that provides a high performance MySQL binlog replicator API and parser written in Java. It provides the ability to parse, filter and broadcast the binlog events in a real time manner from databases like MySQL.
+ In what follows, we describe the details of building a MySQL adapter for Databus. It uses an open-source library called "OpenReplicator" which is available [here](https://code.google.com/p/open-replicator/). It provides a high performance MySQL binlog replicator API and parser written in Java which provides the ability to parse, filter and broadcast the binlog events in a real time manner.
 
 ## How to build ?
 The code will shortly be available on github. It may be built with the following commands
@@ -43,6 +41,8 @@ INSERT INTO person(first_name, last_name, birth_date)
 3. tar -zxvf databus2-example-relay-pkg.tar.gz
 4. ./bin/start-example-relay.sh or_person -Y ./conf/sources-or-person.json
 5. Test if the relay has successfully been started. A quick way is to issue a curl command to the relay's http port. i.e., with a command like curl http://localhost:11115/sources
+
+### Architecture
 
 ### Features 
 1. Real-time change-capture from MySQL
