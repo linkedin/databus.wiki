@@ -32,13 +32,13 @@ The code will shortly be available on github. It may be built with the following
 
 ### Drawbacks of this approach:
 * Not resilient to DBA commands like 'reset master'.
-  Why ? The command 'reset master' resets the binlog file/sequence number generation to initial values of mysql-bin.000001 and binlogoffset=4. This puts the databus services in an inconsistent state where they are unable to differentiate the new incoming events from events they have seen in the past. A simple workaround is to just use 'purge logs'
+  Why? The command 'reset master' resets the binlog file/sequence number generation to initial values of mysql-bin.000001 and binlogoffset=4. This puts the databus services in an inconsistent state where they are unable to differentiate the new incoming events from events they have seen in the past. A simple workaround is to just use 'purge logs'
 
 * Does not work in clustered-setups with databus replication enabled on SLAVES
-  Why: MySql replication does not guarantee that binlog file numbers and sequences match on the slave nodes with corresponding masters in the cluster. In such a case, if Databus is connected to a slave storage node, the binlog co-ordinates of a transaction may be different than that on the master. A databus client switching from a databus relay connected to such a master node to a slave relay that is connected to the corresponding slave node will get no/inconsistent data.
+  Why? MySql replication does not guarantee that binlog file numbers and sequences match on the slave nodes with corresponding masters in the cluster. In such a case, if Databus is connected to a slave storage node, the binlog co-ordinates of a transaction may be different than that on the master. A databus client switching from a databus relay connected to such a master node to a slave relay that is connected to the corresponding slave node will get no/inconsistent data.
 
 * Does not work in clustered-setups with mastership transfers
-  Explanation : A mastership transfer for a database from node n1 to node n2, breaks consistency on the databus client side. This is because, the client may have consumed from node n1 till scn1. It would look for transactions greater than scn1 on the new node n2. Due to the nature of mysql replication, the newly committed transaction for the database can actually be smaller numerically than scn1. This will cause the new transaction to be missed thereby affecting consistency.
+  Why? A mastership transfer for a database from node n1 to node n2, breaks consistency on the databus client side. This is because, the client may have consumed from node n1 till scn1. It would look for transactions greater than scn1 on the new node n2. Due to the nature of mysql replication, the newly committed transaction for the database can actually be smaller numerically than scn1. This will cause the new transaction to be missed thereby affecting consistency.
  
 ## Features
 * Real-time change-capture from MySQL
