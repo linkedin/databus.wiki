@@ -10,7 +10,7 @@ The code will shortly be available on github. It may be built with the following
 * tar -zxvf databus2-example-relay-pkg.tar.gz
 * ./bin/create_person.sh. The script assumes that MySQL is started on port 33066. Please change it appropriately for your setup. It creates a database called 'or_test', a table called 'person' within it and inserts 9 sample rows in that table.
 * ./bin/start-example-relay.sh or_person -Y ./conf/sources-or-person.json. This script starts a Databus relay and subscribes for change-capture for table 'or_test.person'
-* Test if the relay has successfully been started. A quick way is to issue a curl command to the relay's http port as specified in conf/relay_or_person.properties.
+* Test if the relay has successfully been started. A quick way is to issue a curl command to the relay's http port as specified in conf/relay_or_person.properties(11115). The logical source id specified for the table 'Person' in conf/sources-or-person.json is 40.
 `curl -s http://localhost:11115/sources
 [{"name":"com.linkedin.events.example.or_test.Person","id":40}]
 `
@@ -48,7 +48,7 @@ The code will shortly be available on github. It may be built with the following
 
 ## Future Work
 * Automatic AVRO schema file generation for a given MySQL table
-* Support for replication in a clustered MySQL environment with mastership transfers
-* Multi-tenancy optimizations (w.r.t number of fetches of binlog files from master and server-side filtering)
+* Support for consistent change-capture in a clustered MySQL environment with mastership transfers
 * Support for global TXID in MySQL-5.6
+* Multi-tenancy optimizations (w.r.t number of fetches of binlog files from master and server-side filtering)
 * Composite keys
