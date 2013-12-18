@@ -33,6 +33,8 @@ $ curl -s http://localhost:11115/containerStats/inbound/events/total?pretty | gr
 "numDataEvents" : 1,
 #+END_EXAMPLE
 
+The relevant code is available in =databus2-relay/databus2-event-producer-or=
+
 ## Logical Timeline
  The current version is a prototype implementation of a MySQL adapter for Databus. It has been designed for a single-node MySQL setup, and it has been tested in a single-database (with multiple tables) scenario. It has not yet been deployed in our production clusters. Further, we describe the limitations in the current design and would like to note that the design/implementation may change significantly going forward. Hence subsequent versions may not be backward-compatible.
 
