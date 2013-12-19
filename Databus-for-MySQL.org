@@ -42,7 +42,7 @@ The relevant code is available in =databus2-relay/databus2-event-producer-or=
 
 *** Advantages of this approach:
 1. Simple to understand and easy to implement
-1. Works with Vanilla MySQL-5.5.8
+1. Works with Vanilla MySQL-5.5.x architecture
 1. Works well for non-clustered environments
 
 *** Drawbacks of this approach:
@@ -59,7 +59,7 @@ The relevant code is available in =databus2-relay/databus2-event-producer-or=
 1. Real-time change-capture from MySQL
 1. Binlog file rotation on MySQL
 1. Tested for single / multiple tables
-1. Tested for MySQL-5.5.8
+1. Tested for MySQL-5.5.35
 
 ** Future Work
 1. Automatic Avro schema file generation for a given MySQL table
