@@ -50,20 +50,20 @@ A quick question arises in the implementation of a MySQL adapter - how do we def
 
 There are several possible approaches for defining the logical clock.
 
-** Use the MySQL binlog offset
+** The MySQL binlog offset
 
 This is the simplest approach and it is the one used by this implementation. Each replication slave keeps track of its position in the replication stream through a pair of values: the current binlog file and the offset within that file. The binlog files share common prefix and have an increasing index number for their suffix. Therefore, the position can be uniquely identified by the tuple (file number, file offset). Both the file index and offset increase monotonically and thus the SCNs will be exactly in the commit order.
 
 In the current implementation, SCN is represented as a long (64 bits). Of the 64 bits, the high-order 32 bits are used to represent the binlog file number, and the low-order 32 bits are used to represent the binlog file offset. Therefore, an event starting in binary log file =mysql-bin.000001= at binlog offset 4 is represented as =(1 << 32) | 4 = 4294967300= .
 
-_Advantages_
+/Advantages/
 
 1. Simple to understand and easy to implement
 1. Works with Vanilla MySQL-5.5.x architecture
 1. Works well for non-clustered environments
 1. Maintains the commit order of the updates
 
-_Limitations_
+/Limitations/
 
 This approach inherits the typical limitations of the MySQL replication which stem from the fact that the binlog offset is not stable and may change.
 
@@ -81,28 +81,28 @@ Even if all relays capture updates from a single MySQL node, we can run into the
 
 The MySQL fetcher implementation has been designed for a single-node MySQL setup, and it has been tested in a single-database (with multiple tables) scenario. It has not yet been deployed in our production clusters. Further, we describe the limitations in the current design and would like to note that the design/implementation may change significantly going forward. Hence subsequent versions may not be backward-compatible.
 
-** Use an application-generated number
+** An application-generated SCN
 
 Another approach is for the application that writes to MySQL to generate the sequence number. For example, this can be achieved using an algorithm like [[https://github.com/twitter/snowflake/][Twitter's Snowflake]]. The number can be written in a column which can be easily extracted from the relay.
 
-_Advantages_
+/Advantages/
 
 - Relatively easy to implement
 - Algorithms like Snowflake allow for highly available and scalable generation of globally unique numbers
 
-_Limitations_
+/Limitations/
 
 - Ordering is not guaranteed to be in commit order
 
 Since the SCNs are determined before the updates are written to MySQL, their order may (and probably will) be different from the MySQL commit order. This may be OK for applications that do not rely on strong consistency.
 
-** Use a master-generated number
+** A master-generated SCN
 
 One way this can be achieved is through an {{auto_increment}} column. 
 
 A second way is to modify MySQL to do generate the number after the transaction commit.
 
-** Use a relay generated number
+** A relay-generated SCN
 
  
 * Code Structure
