@@ -102,7 +102,7 @@ A third approach is for the master MySQL instance to generate the SCN sequence. 
 
 A more sophisticated approach is to have MySQL generate the SCN sequence. This is the approach we have taken at LinkedIn. We run a modified version of MySQL 5.5.8 which generates a sequence number after the transaction commit. The sequence number is prefixed by a generation id which increases every time the mastership is handed over to a different MySQL node. This method of SCN generation preserves both the commit order within a single MySQL node and also the ordering of events when the mastership changes. The generated SCN is inserted in the binlog stream so it can be read from any slaves (including the relays). 
 
-Newer versions of MySQL (5.6.5 and later) have added support for unique global transaction ids ([[http://dev.mysql.com/doc/refman/5.6/en/replication-gtids-concepts.html][GTIDs]). Those GTIDs are added to the replication log and are used as a replacement of the (binlog file number, binlog file offset) pair. The GTIDs are of the form (server-guid, sequence number). Unlike binlog offsets, slave preserve GTIDs. Mastership transfers still present a challenge for using GTIDs for SCNs. If a new MySQL node becomes the master, it will start using its own server-guid and sequence number which can break ordering. A possible approach is to use GTIDS as a basis for a relay-generated SCNs (see next section).
+Newer versions of MySQL (5.6.5 and later) have added support for unique global transaction ids ([[http://dev.mysql.com/doc/refman/5.6/en/replication-gtids-concepts.html][GTIDs]]). Those GTIDs are added to the replication log and are used as a replacement of the (binlog file number, binlog file offset) pair. The GTIDs are of the form (server-guid, sequence number). Unlike binlog offsets, slave preserve GTIDs. Mastership transfers still present a challenge for using GTIDs for SCNs. If a new MySQL node becomes the master, it will start using its own server-guid and sequence number which can break ordering. A possible approach is to use GTIDS as a basis for a relay-generated SCNs (see next section).
 
 ** A relay-generated SCN
 
@@ -118,12 +118,12 @@ Note that with this approach, divergence between replicas (say, a replica missed
 
 ** Comparison of SCN generation approaches
 
-| *SCN generation approach* | *Commit order* | *Needs MySQL modification* | *Support for MySQL internal replication* | *Support for MySQL mastership transfers* | *Susceptible to master/slave divergence* |
-| Binlog offset | Yes | No | No | No | Yes |
-| Application-generated | No | No | Yes | Yes | No |
-| Master-generated sequence | Yes | Yes | Yes (with modification to ship SCN) | Yes | No |
-| Relay-generated using GTIDs | Yes | No | Yes | Yes | No |
-| Relay-generated independent | YEs | No | Yes | Yes | Yes | 
+| *SCN generation approach* | *Ease of implementation* | *Commit order* | *Needs MySQL modification* | *Support for MySQL internal replication* | *Support for MySQL mastership transfers* | *Susceptible to master/slave divergence* |
+| Binlog offset | Yes | Easy | No | No | No | Yes |
+| Application-generated | Medium | No | No | Yes | Yes | No |
+| Master-generated sequence | Complex | Yes | Yes | Yes (with modification to ship SCN) | Yes | No |
+| Relay-generated using GTIDs | Complex | Yes | No | Yes | Yes | No |
+| Relay-generated independent | Complex |  Yes | No | Yes | Yes | Yes | 
 
 * Code Structure
 
