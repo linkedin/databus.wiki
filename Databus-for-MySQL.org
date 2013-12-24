@@ -1,7 +1,7 @@
 * Introduction
  A frequently question asked on the Databus open source mailing list is about the possibility of capturing changes in MySQL through Databus. Below, we describe a proof-of-concept implementation of a Databus fetcher that taps into MySQL internal replication stream, the [[http://dev.mysql.com/doc/refman/5.5/en/binary-log.html][MySQL binary log]] (the binlog, for short).
 
-At a high-level, the Databus MySQL adapter connects as a replication slave to the MySQL database. It converts the replication events to Databus internal event format and stores those events in the relays memory buffer.
+At a high-level, the Databus MySQL adapter connects as a replication slave to the MySQL database. It converts the replication events to Databus internal event format and stores those events in the relay's memory buffer.
 For parsing the incoming binlog replication stream, the fetcher uses an open-source Java library called "OpenReplicator". The library is available [[https://code.google.com/p/open-replicator/][here]]. 
 
 * Quick Start
@@ -44,9 +44,9 @@ $ curl -s http://localhost:11115/containerStats/inbound/events/total?pretty | gr
 
 * Notes on the implementation
 
-The current implementation although fully functional should be considered a proof-of-concept. Its main goal is to demonstrate how to write a MySQL fetcher for Databus. The basic functionality of the fetcher has been tested but it probably cannot be considered production-ready. At LinkedIn, we run a bit different implementation which relies on a custom-patched MySQL.
+The current implementation although fully functional should be considered a proof-of-concept. Its main goal is to demonstrate how to write a MySQL fetcher for Databus. The basic functionality of the fetcher has been tested but has not been deployed in our production environment. At LinkedIn, we run a slightly different implementation which relies on a custom-patched MySQL.
 
-The main challenge in the implementation of a MySQL adapter is how to define the logical clock (the event sequence number aka the SCN). SCN (System Change Number) is used as a timeline for ordering events from various transactions occurring at the database. Please refer to Section 3.2 in our paper titled [[http://www.socc2012.org/s18-das.pdf?attredirects=0]["All Aboard the Databus"]]. It is also used in the consumers' checkpoints to determine where they are in the change stream.
+A quick question arises in the implementation of a MySQL adapter - how do we define the logical clock for the event sequence ?. The event sequence number (System Change Number or SCN for short) is used as a timeline for ordering events from various transactions occurring at the database. Please refer to Section 3.2 in our paper titled [[http://www.socc2012.org/s18-das.pdf?attredirects=0]["All Aboard the Databus"]]. It is also used in the consumers' checkpoints to determine where they are in the change stream.
 
 There are several possible approaches for defining the logical clock.
 
