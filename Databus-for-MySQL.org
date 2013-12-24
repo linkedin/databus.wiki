@@ -5,9 +5,16 @@ At a high-level, the Databus MySQL adapter connects as a replication slave to th
 For parsing the incoming binlog replication stream, the fetcher uses an open-source Java library called "OpenReplicator". The library is available [[https://code.google.com/p/open-replicator/][here]]. 
 
 ** Quick Start
+
+1. You need a MySQL instance running with binlog replication enabled. Please refer to [[http://dev.mysql.com/doc/refman/5.5/en/replication-howto.html][How to Set Up Replication]] guide on how to enable the binlog replication for the MySQL instance. That MySQL instance will act as a *master* for the Databus relay.
+
+2. Compile the example
+
 The code will shortly be available on github. It may be built with the following commands:
 
 =$ gradle -Dopen_source=true assemble=
+
+3. Run the MySQL example
 
 =$ cd build/databus2-relay-example-pkg/distributions=
 
@@ -17,7 +24,9 @@ The code will shortly be available on github. It may be built with the following
 
 =$ ./bin/start-example-relay.sh or_person -Y ./conf/sources-or-person.json= : This script starts a Databus relay and subscribes for change-capture for the table 'or_test.person'.
 
-Test if the relay has successfully been started. A quick way is to issue a curl command to the relay's HTTP port as specified in =conf/relay_or_person.properties= (11115). The logical source id specified for the table 'Person' in =conf/sources-or-person.json= is 40:
+4. Test if the relay has successfully been started
+
+A quick way is to issue a curl command to the relay's HTTP port as specified in =conf/relay_or_person.properties= (11115). The logical source id specified for the table 'Person' in =conf/sources-or-person.json= is 40:
 #+BEGIN_EXAMPLE
 $ curl -s http://localhost:11115/sources
 [{"name":"com.linkedin.events.example.or_test.Person","id":40}]
@@ -33,6 +42,8 @@ Check if the relay has received the event from the database with the following c
 $ curl -s http://localhost:11115/containerStats/inbound/events/total?pretty | grep -m1 numDataEvents
 "numDataEvents" : 1,
 #+END_EXAMPLE
+
+** Code Structure
 
 The relevant code is available in =databus2-relay/databus2-event-producer-or=
 
