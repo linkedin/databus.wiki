@@ -61,6 +61,7 @@ _Advantages_
 1. Simple to understand and easy to implement
 1. Works with Vanilla MySQL-5.5.x architecture
 1. Works well for non-clustered environments
+1. Maintains the commit order of the updates
 
 _Limitations_
 
@@ -78,11 +79,28 @@ If the client has consumed from node n1 up through scn1. It would look for trans
 
 Even if all relays capture updates from a single MySQL node, we can run into the same problem with the relays need to fail-over to a different node.
 
- The MySQL fetcher implementation has been designed for a single-node MySQL setup, and it has been tested in a single-database (with multiple tables) scenario. It has not yet been deployed in our production clusters. Further, we describe the limitations in the current design and would like to note that the design/implementation may change significantly going forward. Hence subsequent versions may not be backward-compatible.
+The MySQL fetcher implementation has been designed for a single-node MySQL setup, and it has been tested in a single-database (with multiple tables) scenario. It has not yet been deployed in our production clusters. Further, we describe the limitations in the current design and would like to note that the design/implementation may change significantly going forward. Hence subsequent versions may not be backward-compatible.
 
 ** Use an application-generated number
 
+Another approach is for the application that writes to MySQL to generate the sequence number. For example, this can be achieved using an algorithm like [[https://github.com/twitter/snowflake/][Twitter's Snowflake]]. The number can be written in a column which can be easily extracted from the relay.
+
+_Advantages_
+
+- Relatively easy to implement
+- Algorithms like Snowflake allow for highly available and scalable generation of globally unique numbers
+
+_Limitations_
+
+- Ordering is not guaranteed to be in commit order
+
+Since the SCNs are determined before the updates are written to MySQL, their order may (and probably will) be different from the MySQL commit order. This may be OK for applications that do not rely on strong consistency.
+
 ** Use a master-generated number
+
+One way this can be achieved is through an {{auto_increment}} column. 
+
+A second way is to modify MySQL to do generate the number after the transaction commit.
 
 ** Use a relay generated number
 
