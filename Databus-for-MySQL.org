@@ -1,9 +1,10 @@
-## Introduction
- A frequently question asked on the Databus open source mailing list is about the possibility of running Databus for MySQL. Such a feature is useful for audience who want to use MySQL for Desktop development, but use Oracle for production or use MySQL as a primary database and use Databus as an asynchronous change-capture mechanism.
+** Introduction
+ A frequently question asked on the Databus open source mailing list is about the possibility of capturing changes in MySQL through Databus. Below, we describe a proof-of-concept implementation of a Databus fetcher that taps into MySQL internal replication stream, the [[http://dev.mysql.com/doc/refman/5.5/en/binary-log.html][MySQL binary log]] (the binlog, for short).
 
- In what follows, we describe the details of building such a MySQL adapter for Databus. It uses an open-source library called "OpenReplicator" which provides the ability to parse, filter and broadcast binlog events in a real time manner. The library, written in Java, is available [[https://code.google.com/p/open-replicator/][here]]. 
+At a high-level, the Databus MySQL adapter connects as a replication slave to the MySQL database. It converts the replication events to Databus internal event format and stores those events in the relays memory buffer.
+For parsing the incoming binlog replication stream, the fetcher uses an open-source Java library called "OpenReplicator". The library is available [[https://code.google.com/p/open-replicator/][here]]. 
 
-## How to build?
+** Quick Start
 The code will shortly be available on github. It may be built with the following commands:
 
 =$ gradle -Dopen_source=true assemble=
@@ -35,7 +36,7 @@ $ curl -s http://localhost:11115/containerStats/inbound/events/total?pretty | gr
 
 The relevant code is available in =databus2-relay/databus2-event-producer-or=
 
-## Logical Timeline
+** Logical Timeline
  The current version is a prototype implementation of a MySQL adapter for Databus. It has been designed for a single-node MySQL setup, and it has been tested in a single-database (with multiple tables) scenario. It has not yet been deployed in our production clusters. Further, we describe the limitations in the current design and would like to note that the design/implementation may change significantly going forward. Hence subsequent versions may not be backward-compatible.
 
   SCN (System Change Number) is used as a timeline for ordering events from various transactions occurring at the database. Please refer to Section 3.2 in our paper titled "All Aboard the Databus". [[http://www.socc2012.org/s18-das.pdf?attredirects=0][here]]. In the current implementation, SCN is represented as a long (64 bits). Of the 64 bits, the high-order 32 bits are used to represent the binlog file number, and the low-order 32 bits are used to represent the binlog offset. Therefore, an event starting in binary log file =mysql-bin.000001= at binlog offset 4 is represented as =(1 << 32) | 4 = 4294967300= .
