@@ -108,6 +108,9 @@ A second way is to modify MySQL to do generate the number after the transaction 
 * Code Structure
 
 The relevant code is available in =databus2-relay/databus2-event-producer-or=
+1. =OpenReplicatorEventProducer.java= Implements the fetcher for mysql
+1. =ORListener.java= Implements interface methods for processing binlog events
+1. =OpenReplicatorAvroEventFactory.java= Implements the logic for constructing a databus event in AVRO serialized format from the underlying binlog entry
 
 * Features
 1. Real-time change-capture from MySQL
