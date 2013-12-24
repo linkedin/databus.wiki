@@ -98,13 +98,24 @@ Since the SCNs are determined before the updates are written to MySQL, their ord
 
 ** A master-generated SCN
 
-One way this can be achieved is through an {{auto_increment}} column. 
+A third approach is for the master MySQL instance to generate the SCN sequence. For example, this can be achieved through an {{auto_increment}} column in a dedicated table. As in the application case, this will create ordering that may differ from the commit order. Further, depending on the write load, there may be contention in updating the sequence.
 
-A second way is to modify MySQL to do generate the number after the transaction commit.
+A more sophisticated approach is to have MySQL generate the SCN sequence. This is the approach we have taken at LinkedIn. We run a modified version of MySQL 5.5.8 which generates a sequence number after the transaction commit. The sequence number is prefixed by a generation id which increases every time the mastership is handed over to a different MySQL node. This method of SCN generation preserves both the commit order within a single MySQL node and also the ordering of events when the mastership changes. The generated SCN is inserted in the binlog stream so it can be read from any slaves (including the relays). 
+
+Newer versions of MySQL (5.6.5 and later) have added support for unique global transaction ids ([[http://dev.mysql.com/doc/refman/5.6/en/replication-gtids-concepts.html][GTIDs]). Those GTIDs are added to the replication log and are used as a replacement of the (binlog file number, binlog file offset) pair. The GTIDs are of the form (server-guid, sequence number). Unlike binlog offsets, slave preserve GTIDs. Mastership transfers still present a challenge for using GTIDs for SCNs. If a new MySQL node becomes the master, it will start using its own server-guid and sequence number which can break ordering. A possible approach is to use GTIDS as a basis for a relay-generated SCNs (see next section).
 
 ** A relay-generated SCN
 
- 
+The last option is for a relay to generate the SCN sequence. The relay is already capturing the changes in commit order, so it can maintain the order in the generated timeline. 
+
+For generating the SCNs, a relay can use the aforementioned GTIDs. A cluster manager (say, [[http://helix.incubator.apache.org/][Helix]] can be used to keep track of mastership changes. Every time a mastership change occurs, this can be recorded in a map (timestamp, new-master-guid) -> generation id. Relays can use the shared map to convert the timestamp and GTID of a binlog event to a 64-bit SCN consisting of a generation id and sequence number.
+
+If using a MySQL 5.6 and GTIDs is not possible, yet another approach is to have relays generate an independent SCNs.  
+
+** Comparison of different approaches
+
+| *Approach* | *Commit order* | *Needs MySQL modification* | *Support for MySQL internal replication* | *Support for MySQL mastership transfers* | *Susceptible to master/slave divergence* |
+
 * Code Structure
 
 The relevant code is available in =databus2-relay/databus2-event-producer-or=
