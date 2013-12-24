@@ -1,21 +1,20 @@
-** Introduction
+* Introduction
  A frequently question asked on the Databus open source mailing list is about the possibility of capturing changes in MySQL through Databus. Below, we describe a proof-of-concept implementation of a Databus fetcher that taps into MySQL internal replication stream, the [[http://dev.mysql.com/doc/refman/5.5/en/binary-log.html][MySQL binary log]] (the binlog, for short).
 
 At a high-level, the Databus MySQL adapter connects as a replication slave to the MySQL database. It converts the replication events to Databus internal event format and stores those events in the relays memory buffer.
 For parsing the incoming binlog replication stream, the fetcher uses an open-source Java library called "OpenReplicator". The library is available [[https://code.google.com/p/open-replicator/][here]]. 
 
-** Quick Start
+* Quick Start
 
-1. You need a MySQL instance running with binlog replication enabled. Please refer to [[http://dev.mysql.com/doc/refman/5.5/en/replication-howto.html][How to Set Up Replication]] guide on how to enable the binlog replication for the MySQL instance. That MySQL instance will act as a *master* for the Databus relay.
+- You need a MySQL instance running with binlog replication enabled. Please refer to [[http://dev.mysql.com/doc/refman/5.5/en/replication-howto.html][How to Set Up Replication]] guide on how to enable the binlog replication for the MySQL instance. That MySQL instance will act as a *master* for the Databus relay.
 
-2. Compile the example
+- Compile the example
 
 The code will shortly be available on github. It may be built with the following commands:
 
 =$ gradle -Dopen_source=true assemble=
 
-3. Run the MySQL example
-
+- Run the MySQL example
 =$ cd build/databus2-relay-example-pkg/distributions=
 
 =$ tar -zxvf databus2-example-relay-pkg.tar.gz=
@@ -24,7 +23,7 @@ The code will shortly be available on github. It may be built with the following
 
 =$ ./bin/start-example-relay.sh or_person -Y ./conf/sources-or-person.json= : This script starts a Databus relay and subscribes for change-capture for the table 'or_test.person'.
 
-4. Test if the relay has successfully been started
+- Test if the relay has successfully been started
 
 A quick way is to issue a curl command to the relay's HTTP port as specified in =conf/relay_or_person.properties= (11115). The logical source id specified for the table 'Person' in =conf/sources-or-person.json= is 40:
 #+BEGIN_EXAMPLE
@@ -32,42 +31,67 @@ $ curl -s http://localhost:11115/sources
 [{"name":"com.linkedin.events.example.or_test.Person","id":40}]
 #+END_EXAMPLE
 
-Insert an event into the table with a command like:
+- Insert an event into the table with a command like:
 #+BEGIN_EXAMPLE
 update person set first_name='Balaji' where id=1;
 #+END_EXAMPLE
 
-Check if the relay has received the event from the database with the following command: 
+- Check if the relay has received the event from the database with the following command: 
 #+BEGIN_EXAMPLE
 $ curl -s http://localhost:11115/containerStats/inbound/events/total?pretty | grep -m1 numDataEvents
 "numDataEvents" : 1,
 #+END_EXAMPLE
 
-** Code Structure
+* Notes on implementation
 
-The relevant code is available in =databus2-relay/databus2-event-producer-or=
+The current implementation although fully functional should be considered a proof-of-concept. Its main goal is to demonstrate how to write a MySQL fetcher for Databus. The basic functionality of the fetcher has been tested but it probably cannot be considered production-ready. At LinkedIn, we run a bit different implementation which relies on a custom-patched MySQL.
 
-** Logical Timeline
- The current version is a prototype implementation of a MySQL adapter for Databus. It has been designed for a single-node MySQL setup, and it has been tested in a single-database (with multiple tables) scenario. It has not yet been deployed in our production clusters. Further, we describe the limitations in the current design and would like to note that the design/implementation may change significantly going forward. Hence subsequent versions may not be backward-compatible.
 
-  SCN (System Change Number) is used as a timeline for ordering events from various transactions occurring at the database. Please refer to Section 3.2 in our paper titled "All Aboard the Databus". [[http://www.socc2012.org/s18-das.pdf?attredirects=0][here]]. In the current implementation, SCN is represented as a long (64 bits). Of the 64 bits, the high-order 32 bits are used to represent the binlog file number, and the low-order 32 bits are used to represent the binlog offset. Therefore, an event starting in binary log file =mysql-bin.000001= at binlog offset 4 is represented as =(1 << 32) | 4 = 4294967300= .
+** Logical clock
 
-*** Advantages of this approach:
+The main challenge in the implementation of a MySQL adapter is how to define the logical clock (the event sequence number aka the SCN). SCN (System Change Number) is used as a timeline for ordering events from various transactions occurring at the database. Please refer to Section 3.2 in our paper titled "All Aboard the Databus". [[http://www.socc2012.org/s18-das.pdf?attredirects=0][here]]. It is also used in the consumers' checkpoints to determine where they are in the change stream.
+
+There are several possible approaches for defining the logical clock.
+
+*** Use the MySQL binlog offset
+
+This is the simplest approach and it is the one used by this implementation. Each replication slave keeps track of its position in the replication stream through a pair of values: the current binlog file and the offset within that file. The binlog files share common prefix and have an increasing index number for their suffix. Therefore, the position can be uniquely identified by the tuple (file number, file offset). Both the file index and offset increase monotonically and thus the SCNs will be exactly in the commit order.
+
+In the current implementation, SCN is represented as a long (64 bits). Of the 64 bits, the high-order 32 bits are used to represent the binlog file number, and the low-order 32 bits are used to represent the binlog file offset. Therefore, an event starting in binary log file =mysql-bin.000001= at binlog offset 4 is represented as =(1 << 32) | 4 = 4294967300= .
+
+_Advantages_
+
 1. Simple to understand and easy to implement
 1. Works with Vanilla MySQL-5.5.x architecture
 1. Works well for non-clustered environments
 
-*** Drawbacks of this approach:
-1. Not resilient to DBA commands like 'reset master'.
-  Why? The command 'reset master' resets the binlog file/sequence number generation to initial values of =mysql-bin.000001= and binlog offset 4. This puts the Databus services in an inconsistent state where they are unable to differentiate the new incoming events from events they have seen in the past. A simple workaround is to just use 'purge logs'.
+_Limitations_
 
-1. Does not work in clustered setups with Databus replication enabled on SLAVES.
+The main limitations of this approach stem from the fact is that the binlog offset is not stable and may change.
+
+- Changes on the MySQL master node
+
+The binlog files may change as a result of DBA commands like [[http://dev.mysql.com/doc/refman/5.5/en/reset-master.html]['reset master']]. That command resets the binlog file/sequence number generation to initial values of =mysql-bin.000001= and binlog offset 4, i.e. resets the logical clock. After such command, all downstream components (Databus relays, Databus bootstraps, Databus consumers) need to be reset to the new timeline. A simple workaround is to just use 'purge logs'.
+
+- Does not work in clustered setups with Databus replication enabled on SLAVES.
+
   Why? MySql replication does not guarantee that binlog file numbers and sequences match on the slave nodes with corresponding masters in the cluster. In such a case, if Databus is connected to a slave storage node, the binlog co-ordinates of a transaction may be different than that on the master. A Databus client switching from a Databus relay connected to such a master node to a slave relay that is connected to the corresponding slave node will get no/inconsistent data.
 
 1. Does not work in clustered setups with mastership transfers.
   Why? A mastership transfer for a database from node n1 to node n2 breaks consistency on the Databus client side. This is because the client may have consumed from node n1 up through scn1. It would look for transactions greater than scn1 on the new node n2. But due to the nature of MySQL replication, the newly committed transaction for the database can actually be numerically smaller than scn1, which will cause the new transaction to be missed and thereby to affect consistency.
+
+
+ The MySQL fetcher implementation has been designed for a single-node MySQL setup, and it has been tested in a single-database (with multiple tables) scenario. It has not yet been deployed in our production clusters. Further, we describe the limitations in the current design and would like to note that the design/implementation may change significantly going forward. Hence subsequent versions may not be backward-compatible.
+
+
+
+
  
-** Features
+* Code Structure
+
+The relevant code is available in =databus2-relay/databus2-event-producer-or=
+
+* Features
 1. Real-time change-capture from MySQL
 1. Binlog file rotation on MySQL
 1. Tested for single / multiple tables
