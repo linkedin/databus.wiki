@@ -47,7 +47,7 @@ $ curl http://localhost:11115/relayStats/outbound/http/clients
 
 Starting in the directory from which you ran =gradle assemble=:
 #+BEGIN_EXAMPLE
-$ cd database/oracle/bin
+$ cd db/oracle/bin
 $ ./createUser.sh person person DB tbs_person /mnt/u001/oracle/data/DB > /tmp/createUser.out
 #+END_EXAMPLE
 
@@ -56,7 +56,7 @@ $ ./createUser.sh person person DB tbs_person /mnt/u001/oracle/data/DB > /tmp/cr
 *** Create a schema for user 'person'
 
 #+BEGIN_EXAMPLE
-$ ./createSchema.sh person/person@DB ../../../databus2-example/database/person/ > /tmp/createSchema.out
+$ ./createSchema.sh person/person@DB ../../../databus2-example/db/person/ > /tmp/createSchema.out
 #+END_EXAMPLE
 
 You may wish to make a note of the time at which you ran the createSchema.sh script; it will be relevant when looking at the relay log below.
