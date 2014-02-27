@@ -12,7 +12,7 @@ For parsing the incoming binlog replication stream, the fetcher uses an open-sou
 
 The code is available on github. It may be built with the following commands:
 
-=$ gradle -Dopen_source=true assemble =
+=$ gradle -Dopen_source=true assemble = : Tested with gradle-1.10 version
 
 - Run the MySQL example
 =$ cd build/databus2-example-relay-pkg/distributions=
@@ -136,7 +136,7 @@ The relevant code is available in =databus2-relay/databus2-event-producer-or=
 1. Real-time change-capture from MySQL
 1. Binlog file rotation on MySQL
 1. Tested for single / multiple tables
-1. Tested for MySQL-5.5.35
+1. Tested for MySQL-5.5.35 (the example relay works with 5.6.14 with binlog_checksum disabled).
 
 ** Future Work
 1. Automatic Avro schema file generation for a given MySQL table
