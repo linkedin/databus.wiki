@@ -6,7 +6,7 @@ For parsing the incoming binlog replication stream, the fetcher uses an open-sou
 
 * Quick Start
 
-- You need a MySQL instance running with binlog replication enabled. Please refer to [[http://dev.mysql.com/doc/refman/5.5/en/replication-howto.html][How to Set Up Replication]] guide on how to enable the binlog replication for the MySQL instance. That MySQL instance will act as a *master* for the Databus relay.
+- You need a MySQL instance running with binlog replication enabled. Please refer to [[http://dev.mysql.com/doc/refman/5.5/en/replication-howto.html][How to Set Up Replication]] guide on how to enable the binlog replication for the MySQL instance. That MySQL instance will act as a *master* for the Databus relay. If your mysql version has binlog_checksum feature, it has to be disabled for the change-capture to work.
 
 - Compile the example
 
@@ -21,7 +21,7 @@ The code is available on github. It may be built with the following commands:
 
 =$ (cd bin && ./create_person.sh)= : The script assumes that MySQL is started on port 33066; please change it appropriately for your setup. It creates a database called 'or_test', a table called 'person' within it, and it inserts 9 sample rows in that table.
 
-=$ ./bin/start-example-relay.sh or_person -Y ./conf/sources-or-person.json= : This script starts a Databus relay and subscribes for change-capture for the table 'or_test.person'. If the mysql is running on a port other than 33066, please change the port number and server-id present in the uri section in conf/sources-or-person.json to the correct-port. This relay uses the http port 11115.
+=$ ./bin/start-example-relay.sh or_person -Y ./conf/sources-or-person.json= : This script starts a Databus relay and subscribes for change-capture for the table 'or_test.person'. If the mysql is running on a port other than 33066, please change the port number and server-id present in the uri section in conf/sources-or-person.json to the correct-port. This relay uses the http port 11115 (configured in conf/relay_or_person.properties)
 
 - Test if the relay has successfully been started
 
@@ -33,7 +33,7 @@ $ curl -s http://localhost:11115/sources
 
 - Insert an event into the table with a command like:
 #+BEGIN_EXAMPLE
-update person set first_name='Balaji' where id=1;
+update person set first_name='John' where id=1;
 #+END_EXAMPLE
 
 - Check if the relay has received the event from the database with the following command: 
