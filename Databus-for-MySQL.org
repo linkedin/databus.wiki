@@ -19,9 +19,7 @@ The code is available on github. It may be built with the following commands:
 
 =$ tar -zxvf databus2-example-relay-pkg.tar.gz=
 
-=$ cd bin=
-
-=$ ./create_person.sh= : The script assumes that MySQL is started on port 33066; please change it appropriately for your setup. It creates a database called 'or_test', a table called 'person' within it, and it inserts 9 sample rows in that table.
+=$ (cd bin && ./create_person.sh)= : The script assumes that MySQL is started on port 33066; please change it appropriately for your setup. It creates a database called 'or_test', a table called 'person' within it, and it inserts 9 sample rows in that table.
 
 =$ ./bin/start-example-relay.sh or_person -Y ./conf/sources-or-person.json= : This script starts a Databus relay and subscribes for change-capture for the table 'or_test.person'. If the mysql is running on a port other than 33066, please change the port number and server-id present in the uri section in conf/sources-or-person.json to the correct-port. This relay uses the http port 11115.
 
