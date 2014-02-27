@@ -12,7 +12,7 @@ For parsing the incoming binlog replication stream, the fetcher uses an open-sou
 
 The code is available on github. It may be built with the following commands:
 
-=$ gradle -Dopen_source=true assemble = : Tested with gradle-1.10 version
+=$ gradle -Dopen_source=true assemble= : Tested with gradle-1.10 version
 
 - Run the MySQL example
 =$ cd build/databus2-example-relay-pkg/distributions=
