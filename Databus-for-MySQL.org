@@ -1,5 +1,5 @@
 * Introduction
- A frequently question asked on the Databus open source mailing list is about the possibility of capturing changes in MySQL through Databus. Below, we describe a proof-of-concept implementation of a Databus fetcher that taps into MySQL internal replication stream, the [[http://dev.mysql.com/doc/refman/5.5/en/binary-log.html][MySQL binary log]] (the binlog, for short).
+ A frequently asked question on the Databus open source mailing list is about the possibility of capturing changes in MySQL through Databus. Below, we describe a proof-of-concept implementation of a Databus fetcher that taps into MySQL internal replication stream, the [[http://dev.mysql.com/doc/refman/5.5/en/binary-log.html][MySQL binary log]] (the binlog, for short).
 
 At a high-level, the Databus MySQL adapter connects as a replication slave to the MySQL database. It converts the replication events to Databus internal event format and stores those events in the relay's memory buffer.
 For parsing the incoming binlog replication stream, the fetcher uses an open-source Java library called "OpenReplicator". The library is available [[https://code.google.com/p/open-replicator/][here]]. 
