@@ -235,7 +235,7 @@ ORDER BY r
 ** References
 
 - SCN/ORA_ROWSCN/ROWDEPENDENCIES
- - [SCN](http://docs.oracle.com/database/121/CNCPT/glossary.htm#CHDBFAEG)
+ - [[http://docs.oracle.com/database/121/CNCPT/glossary.htm#CHDBFAEG][SCN]]
  - [[http://asktom.oracle.com/pls/asktom/f?p=100:11:0::::P11_QUESTION_ID:517105100346104196]]
 - Oracle alerts
  - [[http://download.oracle.com/docs/cd/B19306_01/appdev.102/b14258/d_alert.htm]]
