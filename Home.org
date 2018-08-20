@@ -30,4 +30,4 @@ The main components in the above architecture are as follows:
 ** Databus Bootstrap Servers
 1. Listen for requests from Databus Clients and return long look-back data change events for bootstrapping and catchup.
 
-More detailed documentation can be found at [[https://github.com/linkedin/databus/wiki/_pages]]
+More detailed documentation can be found at [[https://github.com/linkedin/databus/wiki/_pages]].
